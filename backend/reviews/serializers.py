@@ -2,7 +2,7 @@ from django.db.models import Avg, Count
 from rest_framework import serializers
 
 from .criteria import CRITERIA_FIELDS
-from .models import Course, Professor, Report, Review
+from .models import Course, Professor, Report, Review, ReviewReply
 from .semesters import recent_semesters
 from .schools import school_name
 
@@ -127,16 +127,30 @@ class ReviewSerializer(serializers.ModelSerializer):
     course = CourseSerializer()
     professor = ProfessorShortSerializer()
     criteria = serializers.SerializerMethodField()
+    reply = serializers.SerializerMethodField()
+    helpful_count = serializers.SerializerMethodField()
     # Only about the person asking: never reveals who wrote a review to anyone else
     is_mine = serializers.SerializerMethodField()
     reported_by_me = serializers.SerializerMethodField()
+    voted_helpful = serializers.SerializerMethodField()
 
     class Meta:
         model = Review
         fields = [
             "id", "professor", "course", "semester", "rating", "criteria", "comment", "created_at",
-            "is_mine", "reported_by_me",
+            "reply", "helpful_count", "is_mine", "reported_by_me", "voted_helpful",
         ]
+
+    def get_reply(self, obj):
+        reply = getattr(obj, "reply", None)
+        return {"text": reply.text, "created_at": reply.created_at} if reply else None
+
+    def get_helpful_count(self, obj):
+        count = getattr(obj, "helpful_count", None)
+        return count if count is not None else obj.votes.count()
+
+    def get_voted_helpful(self, obj):
+        return bool(getattr(obj, "voted_helpful", False))
 
     def current_user(self):
         request = self.context.get("request")
@@ -190,3 +204,15 @@ class ReportCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Report
         fields = ["reason", "comment"]
+
+
+class ReplyCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = ReviewReply
+        fields = ["text"]
+
+    def validate_text(self, value):
+        value = value.strip()
+        if not value:
+            raise serializers.ValidationError("Write a reply.")
+        return value

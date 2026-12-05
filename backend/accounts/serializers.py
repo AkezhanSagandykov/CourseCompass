@@ -48,6 +48,13 @@ class LoginSerializer(serializers.Serializer):
 
 
 class UserSerializer(serializers.ModelSerializer):
+    # {"id", "full_name"} when a moderator linked this account to a professor, so they can reply to reviews
+    professor = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ["id", "email", "is_staff"]
+        fields = ["id", "email", "is_staff", "professor"]
+
+    def get_professor(self, user):
+        profile = getattr(user, "professor_profile", None)
+        return {"id": profile.id, "full_name": profile.full_name} if profile else None

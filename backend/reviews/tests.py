@@ -9,7 +9,7 @@ from django.test import SimpleTestCase, TestCase, override_settings
 from rest_framework.test import APITestCase
 
 from .admin import ReportAdmin, ReviewAdmin
-from .models import Course, Professor, Report, Review
+from .models import Course, Professor, Report, Review, ReviewReply, ReviewVote
 from .moderation import find_banned_words
 from .schools import load_schools, school_name
 from .semesters import recent_semesters, semester_sort_key
@@ -512,3 +512,79 @@ class ApprovalModeTests(APITestCase):
         self.assertIn("words the site does not allow", response.data["detail"])
         self.assertEqual(Review.objects.get().flagged_words, "идиот")
         self.assertEqual(self.client.get(f"/api/professors/{self.professor.id}/reviews/").data["count"], 0)
+
+
+
+class ReplyAndHelpfulTests(APITestCase):
+    def setUp(self):
+        make = lambda email: User.objects.create_user(email=email, password="Str0ng-pass-123", is_active=True)
+        self.author, self.reader, self.teacher, self.other_teacher = (
+            make("author@kbtu.kz"), make("reader@kbtu.kz"), make("teacher@kbtu.kz"), make("other.teacher@kbtu.kz")
+        )
+        self.professor = Professor.objects.create(full_name="Test Professor", faculty="SITE", account=self.teacher)
+        Professor.objects.create(full_name="Someone Else", faculty="SITE", account=self.other_teacher)
+        self.course = Course.objects.create(code="CSCI2208", title="Software Engineering")
+        self.review = Review.objects.create(
+            user=self.author, professor=self.professor, course=self.course, rating=2,
+            comment="Too fast.", status=Review.Status.APPROVED,
+        )
+        self.reviews_url = f"/api/professors/{self.professor.id}/reviews/"
+
+    def reply(self, user, text="Thanks, I will slow down."):
+        self.client.force_authenticate(user)
+        return self.client.post(f"/api/reviews/{self.review.id}/reply/", {"text": text}, format="json")
+
+    def test_professor_replies_once_and_everyone_sees_it(self):
+        self.assertEqual(self.reply(self.teacher).status_code, 201)
+        self.assertEqual(self.reply(self.teacher, "Again").status_code, 400)
+        self.client.force_authenticate(None)
+        review = self.client.get(self.reviews_url).data["results"][0]
+        self.assertEqual(review["reply"]["text"], "Thanks, I will slow down.")
+
+    def test_only_the_linked_professor_can_reply(self):
+        self.assertEqual(self.reply(self.reader).status_code, 403)
+        self.assertEqual(self.reply(self.other_teacher).status_code, 403)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.post(f"/api/reviews/{self.review.id}/reply/", {"text": "Hi"}).status_code, 401)
+        self.assertFalse(ReviewReply.objects.exists())
+
+    def test_reply_must_be_polite_and_not_empty(self):
+        self.assertEqual(self.reply(self.teacher, "   ").status_code, 400)
+        response = self.reply(self.teacher, "You are an idiot")
+        self.assertEqual(response.status_code, 400)
+        self.assertIn("idiot", response.data["text"][0])
+
+    def test_me_says_which_professor_the_account_is(self):
+        self.client.force_authenticate(self.teacher)
+        self.assertEqual(self.client.get("/api/auth/me/").data["professor"], {"id": self.professor.id, "full_name": "Test Professor"})
+        self.client.force_authenticate(self.reader)
+        self.assertIsNone(self.client.get("/api/auth/me/").data["professor"])
+
+    def vote(self, user, method="post"):
+        self.client.force_authenticate(user)
+        return getattr(self.client, method)(f"/api/reviews/{self.review.id}/helpful/")
+
+    def test_helpful_votes_count_once_per_student_and_can_be_taken_back(self):
+        self.assertEqual(self.vote(self.reader).data, {"helpful_count": 1, "voted_helpful": True})
+        self.assertEqual(self.vote(self.reader).data["helpful_count"], 1)  # voting twice changes nothing
+        self.assertEqual(self.vote(self.teacher).data["helpful_count"], 2)
+        self.assertEqual(self.vote(self.reader, "delete").data, {"helpful_count": 1, "voted_helpful": False})
+        self.assertEqual(ReviewVote.objects.count(), 1)
+
+    def test_no_vote_for_your_own_review_and_login_needed(self):
+        self.assertEqual(self.vote(self.author).status_code, 400)
+        self.client.force_authenticate(None)
+        self.assertEqual(self.client.post(f"/api/reviews/{self.review.id}/helpful/").status_code, 401)
+
+    def test_most_helpful_reviews_come_first_unless_newest_is_asked(self):
+        newer = Review.objects.create(
+            user=self.reader, professor=self.professor, course=self.course, semester="Fall 2025", rating=5,
+            comment="Newer", status=Review.Status.APPROVED,
+        )
+        self.vote(self.teacher)  # the older review gets a vote
+        self.client.force_authenticate(self.teacher)
+        results = self.client.get(self.reviews_url).data["results"]
+        self.assertEqual([r["id"] for r in results], [self.review.id, newer.id])
+        self.assertEqual((results[0]["helpful_count"], results[0]["voted_helpful"]), (1, True))
+        newest = self.client.get(self.reviews_url, {"ordering": "newest"}).data["results"]
+        self.assertEqual([r["id"] for r in newest], [newer.id, self.review.id])

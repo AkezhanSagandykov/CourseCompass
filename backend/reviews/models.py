@@ -17,6 +17,11 @@ def score_field(label, help_text):
 class Professor(models.Model):
     full_name = models.CharField(max_length=200)
     faculty = models.CharField(max_length=100, help_text='Faculty code, for example "SITE"')
+    # Set by a moderator after checking the person: this account can then reply to reviews about the professor
+    account = models.OneToOneField(
+        settings.AUTH_USER_MODEL, null=True, blank=True, on_delete=models.SET_NULL, related_name="professor_profile",
+        help_text="The professor's own KBTU account. Set it only after checking who they are.",
+    )
 
     class Meta:
         ordering = ["full_name"]
@@ -110,3 +115,28 @@ class Report(models.Model):
 
     def __str__(self):
         return f"Report on review #{self.review_id}: {self.get_reason_display()}"
+
+
+class ReviewReply(models.Model):
+    """The professor's one public answer to a review about them (feature "Instructor reply")."""
+
+    review = models.OneToOneField(Review, on_delete=models.CASCADE, related_name="reply")
+    text = models.TextField(max_length=500)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name_plural = "review replies"
+
+    def __str__(self):
+        return f"Reply to review #{self.review_id}"
+
+
+class ReviewVote(models.Model):
+    """A student marks a review as helpful (feature "Helpful votes"); one vote per student per review."""
+
+    review = models.ForeignKey(Review, on_delete=models.CASCADE, related_name="votes")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="review_votes")
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        constraints = [models.UniqueConstraint(fields=["review", "user"], name="one_helpful_vote_per_user_and_review")]

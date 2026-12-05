@@ -4,18 +4,19 @@ from django.db.models import Avg, Count, Exists, F, OuterRef, Q
 from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import action
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import PermissionDenied, ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
-from .models import Course, Professor, Report, Review
-from .moderation import report_review, status_for_new_review
+from .models import Course, Professor, Report, Review, ReviewReply, ReviewVote
+from .moderation import find_banned_words, report_review, status_for_new_review
 from .schools import school_name, school_order
 from .serializers import (
     CourseDetailSerializer,
     CourseListSerializer,
     ProfessorDetailSerializer,
     ProfessorSerializer,
+    ReplyCreateSerializer,
     ReportCreateSerializer,
     ReviewCreateSerializer,
     ReviewSerializer,
@@ -51,15 +52,30 @@ def list_semester(view):
 
 
 def approved_reviews(reviews, request):
-    """Approved reviews, newest first, optionally of one semester (?semester=Fall 2026)."""
-    queryset = reviews.filter(status=Review.Status.APPROVED).select_related("course", "professor")
-    if semester := request.query_params.get("semester", "").strip():
+    """
+    Approved reviews of one professor or course.
+    ?semester=Fall 2026 keeps one semester; ?ordering=helpful (default: most helpful first) or newest.
+    """
+    queryset = (
+        reviews.filter(status=Review.Status.APPROVED)
+        .select_related("course", "professor", "reply")
+        .annotate(helpful_count=Count("votes", distinct=True))
+    )
+    params = request.query_params
+    if semester := params.get("semester", "").strip():
         queryset = queryset.filter(semester=semester)
     if request.user.is_authenticated:
         queryset = queryset.annotate(
-            reported_by_me=Exists(Report.objects.filter(review=OuterRef("pk"), user=request.user))
+            reported_by_me=Exists(Report.objects.filter(review=OuterRef("pk"), user=request.user)),
+            voted_helpful=Exists(ReviewVote.objects.filter(review=OuterRef("pk"), user=request.user)),
         )
-    return queryset
+    if params.get("ordering") == "newest":
+        return queryset.order_by("-created_at", "-id")
+    return queryset.order_by("-helpful_count", "-created_at", "-id")
+
+
+def published_review(pk):
+    return get_object_or_404(Review.objects.select_related("professor"), pk=pk, status=Review.Status.APPROVED)
 
 
 class ProfessorViewSet(viewsets.ReadOnlyModelViewSet):
@@ -167,7 +183,7 @@ class ReviewReportView(generics.CreateAPIView):
     permission_classes = [permissions.IsAuthenticated]
 
     def create(self, request, *args, **kwargs):
-        review = get_object_or_404(Review, pk=kwargs["pk"], status=Review.Status.APPROVED)
+        review = published_review(kwargs["pk"])
         if review.user_id == request.user.id:
             raise ValidationError({"non_field_errors": ["You cannot report your own review."]})
         if review.reports.filter(user=request.user).exists():
@@ -189,3 +205,48 @@ class SiteInfoView(generics.GenericAPIView):
             "reviews_require_approval": settings.REVIEWS_REQUIRE_APPROVAL,
             "reports_to_hide": settings.REVIEW_REPORTS_TO_HIDE,
         })
+
+
+class ReviewReplyView(generics.CreateAPIView):
+    """POST /api/reviews/<id>/reply/ — the professor's own account answers a review about them, once."""
+
+    serializer_class = ReplyCreateSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def create(self, request, *args, **kwargs):
+        review = published_review(kwargs["pk"])
+        if review.professor.account_id != request.user.id:
+            raise PermissionDenied("Only the professor this review is about can reply to it.")
+        if ReviewReply.objects.filter(review=review).exists():
+            raise ValidationError({"non_field_errors": ["You have already replied to this review."]})
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        if banned := find_banned_words(serializer.validated_data["text"]):
+            raise ValidationError({"text": [f"Please rephrase without: {', '.join(banned)}."]})
+        try:
+            reply = serializer.save(review=review)
+        except IntegrityError:
+            raise ValidationError({"non_field_errors": ["You have already replied to this review."]})
+        return Response({"text": reply.text, "created_at": reply.created_at}, status=status.HTTP_201_CREATED)
+
+
+class ReviewHelpfulView(generics.GenericAPIView):
+    """POST /api/reviews/<id>/helpful/ marks a review as helpful; DELETE takes the vote back."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def answer(self, review, request):
+        voted = review.votes.filter(user=request.user).exists()
+        return Response({"helpful_count": review.votes.count(), "voted_helpful": voted})
+
+    def post(self, request, pk):
+        review = published_review(pk)
+        if review.user_id == request.user.id:
+            raise ValidationError({"non_field_errors": ["You cannot vote for your own review."]})
+        ReviewVote.objects.get_or_create(review=review, user=request.user)
+        return self.answer(review, request)
+
+    def delete(self, request, pk):
+        review = published_review(pk)
+        review.votes.filter(user=request.user).delete()
+        return self.answer(review, request)

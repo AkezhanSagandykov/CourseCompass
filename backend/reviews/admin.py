@@ -3,15 +3,18 @@ from django.db.models import Count, Q
 from django.urls import reverse
 from django.utils.html import format_html
 
-from .models import Course, Professor, Report, Review
+from .models import Course, Professor, Report, Review, ReviewReply
 from .moderation import keep_reviews, remove_reviews
 
 
 @admin.register(Professor)
 class ProfessorAdmin(admin.ModelAdmin):
-    list_display = ["full_name", "faculty"]
+    """To let a professor reply to reviews: open them here and choose their KBTU account in "Account"."""
+
+    list_display = ["full_name", "faculty", "account"]
     list_filter = ["faculty"]
-    search_fields = ["full_name"]
+    search_fields = ["full_name", "account__email"]
+    autocomplete_fields = ["account"]
 
 
 @admin.register(Course)
@@ -50,6 +53,12 @@ class WordFilterFilter(admin.SimpleListFilter):
         return queryset
 
 
+class ReplyInline(admin.StackedInline):
+    model = ReviewReply
+    extra = 0
+    readonly_fields = ["created_at"]
+
+
 class ReportInline(admin.TabularInline):
     model = Report
     extra = 0
@@ -71,7 +80,7 @@ class ReviewAdmin(admin.ModelAdmin):
     list_filter = ["status", WordFilterFilter, OpenReportsFilter, "hidden_by_reports", "semester", "rating"]
     search_fields = ["comment", "professor__full_name", "course__code"]
     actions = ["approve", "reject"]
-    inlines = [ReportInline]
+    inlines = [ReplyInline, ReportInline]
 
     def get_queryset(self, request):
         return super().get_queryset(request).annotate(open_reports=Count("reports", filter=Q(reports__resolved=False)))

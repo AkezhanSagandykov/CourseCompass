@@ -5,6 +5,7 @@ import ReviewList from "./ReviewList.jsx";
 // Approved reviews of a professor or a course: 20 at a time, with a semester filter.
 export default function ReviewSection({ endpoint, show, semesters, version = 0 }) {
   const [semester, setSemester] = useState("");
+  const [ordering, setOrdering] = useState("helpful");
   const [reviews, setReviews] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -12,7 +13,7 @@ export default function ReviewSection({ endpoint, show, semesters, version = 0 }
   const [error, setError] = useState("");
 
   function load(pageNumber) {
-    const params = new URLSearchParams({ page: pageNumber });
+    const params = new URLSearchParams({ page: pageNumber, ordering });
     if (semester) params.set("semester", semester);
     return api(`${endpoint}?${params}`);
   }
@@ -33,7 +34,7 @@ export default function ReviewSection({ endpoint, show, semesters, version = 0 }
     return () => {
       cancelled = true;
     };
-  }, [endpoint, semester, version]);
+  }, [endpoint, semester, ordering, version]);
 
   function showMore() {
     setLoading(true);
@@ -53,12 +54,18 @@ export default function ReviewSection({ endpoint, show, semesters, version = 0 }
     <section className="detail-reviews">
       <div className="section-head">
         <h2>What students say</h2>
-        <select value={semester} onChange={(event) => setSemester(event.target.value)} aria-label="Semester">
-          <option value="">All semesters</option>
-          {semesters.map((value) => (
-            <option key={value} value={value}>{value}</option>
-          ))}
-        </select>
+        <div className="section-filters">
+          <select value={semester} onChange={(event) => setSemester(event.target.value)} aria-label="Semester">
+            <option value="">All semesters</option>
+            {semesters.map((value) => (
+              <option key={value} value={value}>{value}</option>
+            ))}
+          </select>
+          <select value={ordering} onChange={(event) => setOrdering(event.target.value)} aria-label="Order of reviews">
+            <option value="helpful">Most helpful first</option>
+            <option value="newest">Newest first</option>
+          </select>
+        </div>
       </div>
       {error && <p className="error" role="alert">{error}</p>}
       {!loading && total === 0 && semester && <p className="notice">No reviews from {semester}.</p>}
