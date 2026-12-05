@@ -1,7 +1,42 @@
-"""What happens to a review when students report it or a moderator decides."""
+"""What happens to a review when it is written, when students report it and when a moderator decides."""
+import re
+from functools import lru_cache
+from pathlib import Path
+
 from django.conf import settings
 
 from .models import Report, Review
+
+
+BANNED_WORDS_FILE = Path(__file__).resolve().parent / "data" / "banned_words.txt"
+WORD_RE = re.compile(r"[^\W\d_]+")  # runs of letters
+
+
+def normalize(text):
+    return text.lower().replace("ё", "е")
+
+
+@lru_cache(maxsize=1)
+def banned_word_starts():
+    lines = BANNED_WORDS_FILE.read_text(encoding="utf-8").splitlines()
+    return tuple(normalize(line.strip()) for line in lines if line.strip() and not line.startswith("#"))
+
+
+def find_banned_words(text):
+    """Words of the text that start like a banned word, in order, without repeats."""
+    found = []
+    for word in WORD_RE.findall(normalize(text or "")):
+        if word.startswith(banned_word_starts()) and word not in found:
+            found.append(word)
+    return found
+
+
+def status_for_new_review(comment):
+    """(status, flagged words) for a new review, following REVIEWS_REQUIRE_APPROVAL and the word filter."""
+    flagged = find_banned_words(comment)
+    if flagged or settings.REVIEWS_REQUIRE_APPROVAL:
+        return Review.Status.PENDING, flagged
+    return Review.Status.APPROVED, flagged
 
 
 def report_review(review, user, reason, comment=""):

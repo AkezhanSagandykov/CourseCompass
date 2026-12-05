@@ -58,6 +58,8 @@ class Review(models.Model):
     comment = models.TextField(max_length=500, blank=True)
     # Every review starts as pending and appears on the site only after an admin approves it
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    # Words the banned-word filter found in the comment; such a review always waits for a moderator
+    flagged_words = models.CharField(max_length=200, blank=True)
     # True when reports took the review off the site; a moderator then keeps or removes it
     hidden_by_reports = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)

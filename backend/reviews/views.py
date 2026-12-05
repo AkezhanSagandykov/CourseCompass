@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db import IntegrityError
 from django.db.models import Avg, Count, Exists, F, OuterRef, Q
 from django.shortcuts import get_object_or_404
@@ -8,7 +9,7 @@ from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 from .models import Course, Professor, Report, Review
-from .moderation import report_review
+from .moderation import report_review, status_for_new_review
 from .schools import school_name, school_order
 from .serializers import (
     CourseDetailSerializer,
@@ -120,14 +121,18 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
 
 
 class ReviewCreateView(generics.CreateAPIView):
-    """POST /api/reviews/ — the review starts as pending until an admin approves it."""
+    """
+    POST /api/reviews/ — waits for a moderator when REVIEWS_REQUIRE_APPROVAL is on or the word filter
+    catches the comment; otherwise it is published at once.
+    """
 
     serializer_class = ReviewCreateSerializer
     permission_classes = [permissions.IsAuthenticated]
 
     def perform_create(self, serializer):
+        status_, flagged = status_for_new_review(serializer.validated_data.get("comment", ""))
         try:
-            serializer.save(user=self.request.user, status=Review.Status.PENDING)
+            serializer.save(user=self.request.user, status=status_, flagged_words=", ".join(flagged)[:200])
         except IntegrityError:  # two identical requests at the same moment
             raise ValidationError(
                 {"non_field_errors": [already_reviewed_message(serializer.validated_data["semester"])]}
@@ -135,7 +140,16 @@ class ReviewCreateView(generics.CreateAPIView):
 
     def create(self, request, *args, **kwargs):
         response = super().create(request, *args, **kwargs)
-        response.data["detail"] = "Thanks! Your review will appear after a moderator approves it."
+        review = Review.objects.get(pk=response.data["id"])
+        if review.status == Review.Status.APPROVED:
+            response.data["detail"] = "Thanks! Your review is published."
+        elif review.flagged_words:
+            response.data["detail"] = (
+                "Thanks! Your comment has words the site does not allow, "
+                "so it will appear only after a moderator checks it."
+            )
+        else:
+            response.data["detail"] = "Thanks! Your review will appear after a moderator approves it."
         return response
 
 
@@ -165,3 +179,13 @@ class ReviewReportView(generics.CreateAPIView):
         except IntegrityError:  # two identical requests at the same moment
             raise ValidationError({"non_field_errors": ["You have already reported this review."]})
         return Response({"detail": "Thanks. A moderator will check this review."}, status=status.HTTP_201_CREATED)
+
+
+class SiteInfoView(generics.GenericAPIView):
+    """GET /api/site-info/ — moderation rules the frontend shows to students."""
+
+    def get(self, request):
+        return Response({
+            "reviews_require_approval": settings.REVIEWS_REQUIRE_APPROVAL,
+            "reports_to_hide": settings.REVIEW_REPORTS_TO_HIDE,
+        })

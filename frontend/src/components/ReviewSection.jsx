@@ -3,7 +3,7 @@ import { api } from "../api.js";
 import ReviewList from "./ReviewList.jsx";
 
 // Approved reviews of a professor or a course: 20 at a time, with a semester filter.
-export default function ReviewSection({ endpoint, show, semesters }) {
+export default function ReviewSection({ endpoint, show, semesters, version = 0 }) {
   const [semester, setSemester] = useState("");
   const [reviews, setReviews] = useState([]);
   const [total, setTotal] = useState(0);
@@ -33,7 +33,7 @@ export default function ReviewSection({ endpoint, show, semesters }) {
     return () => {
       cancelled = true;
     };
-  }, [endpoint, semester]);
+  }, [endpoint, semester, version]);
 
   function showMore() {
     setLoading(true);

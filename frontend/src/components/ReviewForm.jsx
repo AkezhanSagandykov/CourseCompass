@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { api } from "../api.js";
 import { CRITERIA } from "../criteria.js";
+import { useSiteInfo } from "../semesters.js";
 
 const MAX_COMMENT = 500;
 const NO_SCORES = Object.fromEntries(CRITERIA.map(({ key }) => [key, null]));
@@ -31,6 +32,7 @@ export default function ReviewForm({ professorId, semesters, onSaved }) {
   const [comment, setComment] = useState("");
   const [error, setError] = useState("");
   const [saving, setSaving] = useState(false);
+  const { reviews_require_approval: needsApproval } = useSiteInfo();
 
   useEffect(() => {
     api("/courses/")
@@ -62,7 +64,7 @@ export default function ReviewForm({ professorId, semesters, onSaved }) {
         method: "POST",
         body: { professor: Number(professorId), course: Number(course), semester, rating, ...scores, comment },
       });
-      onSaved(data.detail);
+      onSaved(data);
     } catch (apiError) {
       setError(apiError.message);
     } finally {
@@ -74,7 +76,10 @@ export default function ReviewForm({ professorId, semesters, onSaved }) {
     <form className="review-form" onSubmit={handleSubmit}>
       <h2>Rate this professor</h2>
       <p className="form-note">
-        Your review is anonymous. It appears on the site after a moderator approves it.
+        Your review is anonymous.{" "}
+        {needsApproval
+          ? "It appears on the site after a moderator approves it."
+          : "It appears on the site right away; comments with rude words wait for a moderator."}
       </p>
 
       <label>

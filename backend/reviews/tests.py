@@ -10,6 +10,7 @@ from rest_framework.test import APITestCase
 
 from .admin import ReportAdmin, ReviewAdmin
 from .models import Course, Professor, Report, Review
+from .moderation import find_banned_words
 from .schools import load_schools, school_name
 from .semesters import recent_semesters, semester_sort_key
 
@@ -458,3 +459,56 @@ class ReportTests(APITestCase):
         self.review.refresh_from_db()
         self.assertEqual(self.review.status, Review.Status.APPROVED)
         self.assertFalse(Report.objects.filter(resolved=False).exists())
+
+
+
+class WordFilterTests(SimpleTestCase):
+    def test_finds_word_starts_in_any_case(self):
+        self.assertEqual(find_banned_words("Он ИДИОТ и дебилы вокруг"), ["идиот", "дебилы"])
+        self.assertEqual(find_banned_words("What the FUCKING hell"), ["fucking"])
+        self.assertEqual(find_banned_words("Ёбаный курс, ебаный стыд"), ["ебаный"])  # ё counts as е
+
+    def test_ordinary_words_pass(self):
+        for text in ["Clear lectures, fair grading.", "Assessment in Scunthorpe", "Сложный курс, но полезный",
+                     "Оқытушы өте жақсы түсіндіреді", "", None]:
+            self.assertEqual(find_banned_words(text), [], text)
+
+    def test_repeats_are_listed_once(self):
+        self.assertEqual(find_banned_words("shit shit SHIT"), ["shit"])
+
+
+class ApprovalModeTests(APITestCase):
+    def setUp(self):
+        self.professor = Professor.objects.create(full_name="Test Professor", faculty="SITE")
+        self.course = Course.objects.create(code="CSCI2208", title="Software Engineering")
+        self.student = User.objects.create_user(email="w@kbtu.kz", password="Str0ng-pass-123", is_active=True)
+
+    def post(self, comment, semester_index=0):
+        self.client.force_authenticate(self.student)
+        return self.client.post("/api/reviews/", {
+            "professor": self.professor.id, "course": self.course.id, "semester": recent_semesters()[semester_index],
+            "rating": 4, "clarity": 4, "workload": 3, "difficulty": 3, "grading_fairness": 4, "usefulness": 5,
+            "comment": comment,
+        }, format="json")
+
+    def test_by_default_every_review_waits(self):
+        response = self.post("Great course")
+        self.assertEqual(response.data["status"], "pending")
+        self.assertIn("after a moderator approves", response.data["detail"])
+        self.assertTrue(self.client.get("/api/site-info/").data["reviews_require_approval"])
+
+    @override_settings(REVIEWS_REQUIRE_APPROVAL=False)
+    def test_clean_review_is_published_at_once(self):
+        response = self.post("Great course")
+        self.assertEqual(response.data["status"], "approved")
+        self.assertEqual(response.data["detail"], "Thanks! Your review is published.")
+        self.assertEqual(self.client.get(f"/api/professors/{self.professor.id}/reviews/").data["count"], 1)
+        self.assertFalse(self.client.get("/api/site-info/").data["reviews_require_approval"])
+
+    @override_settings(REVIEWS_REQUIRE_APPROVAL=False)
+    def test_review_with_banned_words_waits_and_shows_the_words_to_moderators(self):
+        response = self.post("Преподаватель идиот")
+        self.assertEqual(response.data["status"], "pending")
+        self.assertIn("words the site does not allow", response.data["detail"])
+        self.assertEqual(Review.objects.get().flagged_words, "идиот")
+        self.assertEqual(self.client.get(f"/api/professors/{self.professor.id}/reviews/").data["count"], 0)

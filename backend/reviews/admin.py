@@ -35,6 +35,21 @@ class OpenReportsFilter(admin.SimpleListFilter):
         return queryset
 
 
+class WordFilterFilter(admin.SimpleListFilter):
+    title = "word filter"
+    parameter_name = "flagged"
+
+    def lookups(self, request, model_admin):
+        return [("yes", "Caught by the word filter"), ("no", "Clean")]
+
+    def queryset(self, request, queryset):
+        if self.value() == "yes":
+            return queryset.exclude(flagged_words="")
+        if self.value() == "no":
+            return queryset.filter(flagged_words="")
+        return queryset
+
+
 class ReportInline(admin.TabularInline):
     model = Report
     extra = 0
@@ -46,12 +61,14 @@ class ReportInline(admin.TabularInline):
 @admin.register(Review)
 class ReviewAdmin(admin.ModelAdmin):
     """
-    Moderation happens here: filter by Pending (new reviews) or Has open reports, select reviews,
-    then run Approve or Reject. Both actions also close the reports of those reviews.
+    Moderation happens here: filter by Pending (new reviews), Caught by the word filter or Has open reports,
+    select reviews, then run Approve or Reject. Both actions also close the reports of those reviews.
     """
 
-    list_display = ["id", "professor", "course", "semester", "rating", "short_comment", "status", "open_reports"]
-    list_filter = ["status", OpenReportsFilter, "hidden_by_reports", "semester", "rating"]
+    list_display = [
+        "id", "professor", "course", "semester", "rating", "short_comment", "status", "flagged_words", "open_reports",
+    ]
+    list_filter = ["status", WordFilterFilter, OpenReportsFilter, "hidden_by_reports", "semester", "rating"]
     search_fields = ["comment", "professor__full_name", "course__code"]
     actions = ["approve", "reject"]
     inlines = [ReportInline]
