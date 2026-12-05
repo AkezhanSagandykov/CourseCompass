@@ -154,7 +154,24 @@ class SeedDemoTests(TestCase):
         self.assertTrue(Professor.objects.filter(full_name="Шамои Пакизар Сулгадиновна", faculty="SITE").exists())
         # Ratings of real people must come from real students, so the command writes no reviews
         self.assertEqual(Review.objects.count(), 0)
-        self.assertTrue(User.objects.filter(email="moderator@kbtu.kz", is_staff=True).exists())
+
+    @override_settings(DEBUG=True)
+    def test_demo_accounts_only_while_developing(self):
+        self.seed()
+        self.assertTrue(User.objects.filter(email="moderator@kbtu.kz", is_staff=True, is_active=True).exists())
+        self.assertEqual(User.objects.filter(email__startswith="student").count(), 5)
+
+    def test_no_demo_accounts_on_the_public_site_and_old_ones_are_switched_off(self):
+        # Tests run with DEBUG=False, like the live site
+        User.objects.create_user(email="student1@kbtu.kz", password="student-demo-2026", is_active=True)
+        self.seed()
+        self.assertFalse(User.objects.filter(email="moderator@kbtu.kz").exists())
+        self.assertFalse(User.objects.get(email="student1@kbtu.kz").is_active)
+
+    @override_settings(DEBUG=True)
+    def test_demo_accounts_can_be_skipped(self):
+        call_command("seed_demo", "--no-demo-accounts", stdout=StringIO())
+        self.assertFalse(User.objects.filter(email="moderator@kbtu.kz").exists())
 
     def test_running_twice_changes_nothing(self):
         self.seed()
@@ -588,3 +605,30 @@ class ReplyAndHelpfulTests(APITestCase):
         self.assertEqual((results[0]["helpful_count"], results[0]["voted_helpful"]), (1, True))
         newest = self.client.get(self.reviews_url, {"ordering": "newest"}).data["results"]
         self.assertEqual([r["id"] for r in newest], [newer.id, self.review.id])
+
+
+class ReactAppTests(TestCase):
+    """In production Django also serves the built React app."""
+
+    def setUp(self):
+        import tempfile
+        from pathlib import Path
+
+        self.dist = Path(tempfile.mkdtemp())
+        (self.dist / "index.html").write_text("<div id=root></div>", encoding="utf-8")
+
+    def test_app_pages_get_index_html_but_api_and_admin_keep_their_routes(self):
+        with self.settings(FRONTEND_DIST=self.dist):
+            for url in ["/professors/5", "/courses/2", "/login", "/verify?token=abc"]:
+                response = self.client.get(url)
+                self.assertEqual(response.status_code, 200, url)
+                self.assertIn(b"id=root", b"".join(response.streaming_content))
+            self.assertEqual(self.client.get("/api/semesters/").status_code, 200)
+            self.assertEqual(self.client.get("/api/nothing-here/").status_code, 404)
+            self.assertEqual(self.client.get("/admin").status_code, 301)  # goes on to /admin/
+
+    def test_without_a_build_the_app_pages_say_so(self):
+        from pathlib import Path
+
+        with self.settings(FRONTEND_DIST=Path("/nonexistent")):
+            self.assertEqual(self.client.get("/professors/5").status_code, 404)

@@ -25,7 +25,7 @@ python manage.py runserver
 - API: http://127.0.0.1:8000/api/
 - Admin (moderate reviews and reports, link professors to their accounts): http://127.0.0.1:8000/admin/
 - Tests: `python manage.py test`
-- Load the data: `python manage.py seed_demo` — 11 KBTU schools and 205 teachers from [kbtu.edu.kz/ru/shkoly](https://kbtu.edu.kz/ru/shkoly), 11 courses and demo accounts (it prints the logins). It creates no reviews: ratings of real teachers must come from real students. It also removes the fictional professors and sample reviews of earlier versions. Safe to run again.
+- Load the data: `python manage.py seed_demo` — 11 KBTU schools and 205 teachers from [kbtu.edu.kz/ru/shkoly](https://kbtu.edu.kz/ru/shkoly), 11 courses and demo accounts while `DEBUG=True` (it prints the logins; on the public site they are never created). It creates no reviews: ratings of real teachers must come from real students. It also removes the fictional professors and sample reviews of earlier versions. Safe to run again.
 
 No Postgres installed? `docker compose up -d` in the project root starts one with the settings from `.env.example`.
 
@@ -37,6 +37,10 @@ npm install
 cp .env.example .env          # VITE_API_URL=http://127.0.0.1:8000/api
 npm run dev                   # http://localhost:5173
 ```
+
+## Deploy
+
+Free hosting on Render (site) and Neon (PostgreSQL): see [DEPLOY.md](DEPLOY.md). `render.yaml` and `build.sh` describe the service.
 
 ## Features (TSIS 1+2 Features List)
 

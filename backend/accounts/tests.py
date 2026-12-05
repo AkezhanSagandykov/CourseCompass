@@ -1,8 +1,12 @@
 import smtplib
+import os
+from io import StringIO
 from unittest import mock
 
 from django.core import mail
 from django.core.cache import cache
+from django.core.management import CommandError, call_command
+from django.test import TestCase
 from django.core.exceptions import ValidationError
 from django.test import SimpleTestCase, override_settings
 from rest_framework.test import APITestCase
@@ -160,3 +164,36 @@ class ResendAndMailFailureTests(APITestCase):
         with mock.patch("accounts.verification.send_mail", side_effect=ConnectionRefusedError()):
             self.assertEqual(self.resend().status_code, 503)
         self.assertEqual(self.resend().status_code, 200)  # a failed send does not start the one-minute wait
+
+
+
+class EnsureAdminTests(TestCase):
+    def run_command(self, **env):
+        with mock.patch.dict(os.environ, env, clear=False):
+            out = StringIO()
+            call_command("ensure_admin", stdout=out)
+            return out.getvalue()
+
+    def test_creates_the_administrator_once(self):
+        output = self.run_command(ADMIN_EMAIL="Boss@KBTU.kz", ADMIN_PASSWORD="Long-admin-pass-2026")
+        self.assertIn("created", output)
+        admin = User.objects.get(email="boss@kbtu.kz")
+        self.assertTrue(admin.is_superuser and admin.is_staff and admin.is_active)
+        self.assertNotIn("Long-admin-pass-2026", output)
+        # The next deploy leaves the account and its password alone
+        self.assertIn("already exists", self.run_command(ADMIN_EMAIL="boss@kbtu.kz", ADMIN_PASSWORD="Other-pass-2026-x"))
+        self.assertTrue(User.objects.get(email="boss@kbtu.kz").check_password("Long-admin-pass-2026"))
+
+    def test_does_nothing_without_the_variables(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            out = StringIO()
+            call_command("ensure_admin", stdout=out)
+        self.assertIn("not set", out.getvalue())
+        self.assertFalse(User.objects.exists())
+
+    def test_refuses_weak_passwords_and_other_domains(self):
+        with self.assertRaises(CommandError):
+            self.run_command(ADMIN_EMAIL="boss@kbtu.kz", ADMIN_PASSWORD="12345678")
+        with self.assertRaises(CommandError):
+            self.run_command(ADMIN_EMAIL="boss@gmail.com", ADMIN_PASSWORD="Long-admin-pass-2026")
+        self.assertFalse(User.objects.exists())
