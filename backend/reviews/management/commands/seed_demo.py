@@ -1,10 +1,15 @@
 """Fills the database with the real KBTU schools and teaching staff, the course list and demo accounts.
 
+Demo accounts (moderator@kbtu.kz, student1..5@kbtu.kz) have passwords written in the README, so they are
+made only with DEBUG=True. On the public site (DEBUG=False) they are never created, and any left over are
+switched off.
+
 Professors come from reviews/data/kbtu_teaching_staff.json (copied from https://kbtu.edu.kz/ru/shkoly).
 The command creates no reviews: ratings of real people must come from real students.
 It also removes the fictional professors (and their sample reviews) that earlier versions created.
 Safe to run again. Run: python manage.py seed_demo
 """
+from django.conf import settings
 from django.contrib.auth import get_user_model
 from django.core.management.base import BaseCommand
 from django.db import transaction
@@ -40,8 +45,14 @@ def old_fictional_names():
     return names
 
 
+DEMO_EMAILS = ["moderator@kbtu.kz"] + [f"student{number}@kbtu.kz" for number in range(1, 6)]
+
+
 class Command(BaseCommand):
-    help = "Load the real KBTU schools and teaching staff, the course list and demo accounts."
+    help = "Load the real KBTU schools and teaching staff, the course list and (with DEBUG=True) demo accounts."
+
+    def add_arguments(self, parser):
+        parser.add_argument("--no-demo-accounts", action="store_true", help="Do not create the demo accounts.")
 
     @transaction.atomic
     def handle(self, *args, **options):
@@ -66,6 +77,29 @@ class Command(BaseCommand):
         for code, title in COURSES:
             Course.objects.get_or_create(code=code, defaults={"title": title})
 
+        make_demo_accounts = settings.DEBUG and not options["no_demo_accounts"]
+        if make_demo_accounts:
+            self.create_demo_accounts()
+        elif not settings.DEBUG:
+            # Their passwords are public: on the live site they must not work
+            switched_off = User.objects.filter(email__in=DEMO_EMAILS, is_active=True).update(is_active=False)
+            if switched_off:
+                self.stdout.write(self.style.WARNING(f"Switched off {switched_off} demo account(s) on the public site."))
+
+        schools = load_schools()
+        self.stdout.write(self.style.SUCCESS(
+            f"Data ready: {len(schools)} schools, {Professor.objects.count()} professors "
+            f"({added} added, {moved} moved to another school), {Course.objects.count()} courses."
+        ))
+        if removed:
+            self.stdout.write(f"Removed {removed} fictional professors from the old demo data, with their sample reviews.")
+        if make_demo_accounts:
+            self.stdout.write("Admin / moderator: moderator@kbtu.kz / moderator-demo-2026")
+            self.stdout.write("Students: student1@kbtu.kz ... student5@kbtu.kz / student-demo-2026")
+        else:
+            self.stdout.write("No demo accounts. Create the admin with: python manage.py ensure_admin")
+
+    def create_demo_accounts(self):
         moderator, created = User.objects.get_or_create(
             email="moderator@kbtu.kz", defaults={"is_staff": True, "is_superuser": True, "is_active": True}
         )
@@ -78,13 +112,3 @@ class Command(BaseCommand):
             if created:
                 student.set_password("student-demo-2026")
                 student.save()
-
-        schools = load_schools()
-        self.stdout.write(self.style.SUCCESS(
-            f"Data ready: {len(schools)} schools, {Professor.objects.count()} professors "
-            f"({added} added, {moved} moved to another school), {Course.objects.count()} courses."
-        ))
-        if removed:
-            self.stdout.write(f"Removed {removed} fictional professors from the old demo data, with their sample reviews.")
-        self.stdout.write("Admin / moderator: moderator@kbtu.kz / moderator-demo-2026")
-        self.stdout.write("Students: student1@kbtu.kz ... student5@kbtu.kz / student-demo-2026")

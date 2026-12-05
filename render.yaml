@@ -1,0 +1,27 @@
+# Render Blueprint: Dashboard -> New -> Blueprint -> pick this repository. See DEPLOY.md.
+services:
+  - type: web
+    name: coursecompass
+    runtime: python
+    plan: free
+    region: frankfurt            # closest to Almaty; create the Neon database in Frankfurt too
+    branch: main
+    buildCommand: ./build.sh
+    startCommand: cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.13.5"          # the version the tests run on; must be a full version
+      - key: DEBUG
+        value: "False"
+      - key: SECRET_KEY
+        generateValue: true      # Render makes a random key; nobody needs to know it
+      - key: DATABASE_URL
+        sync: false              # paste the Neon connection string when Render asks
+      - key: ADMIN_EMAIL
+        sync: false              # your @kbtu.kz address: the first administrator
+      - key: ADMIN_PASSWORD
+        sync: false              # a strong password, 12+ characters
+      - key: EMAIL_BACKEND
+        value: django.core.mail.backends.console.EmailBackend   # free Render blocks SMTP: links appear in Logs
+      - key: REVIEWS_REQUIRE_APPROVAL
+        value: "True"
