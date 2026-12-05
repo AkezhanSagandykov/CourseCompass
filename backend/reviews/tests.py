@@ -167,3 +167,64 @@ class SeedDemoTests(TestCase):
         kept = Professor.objects.create(full_name="Added In Admin", faculty="SITE")
         self.seed()
         self.assertTrue(Professor.objects.filter(pk=kept.pk).exists())
+
+
+class CourseApiTests(APITestCase):
+    def setUp(self):
+        self.course = Course.objects.create(code="CSCI2208", title="Software Engineering")
+        self.other_course = Course.objects.create(code="INFT3108", title="IT Project Management")
+        self.professor = Professor.objects.create(full_name="Test Professor", faculty="SITE")
+        self.other_professor = Professor.objects.create(full_name="Another Lecturer", faculty="BS")
+        self.students = [
+            User.objects.create_user(email=f"s{n}@kbtu.kz", password="Str0ng-pass-123", is_active=True) for n in range(3)
+        ]
+
+    def review(self, student, professor, rating, status=Review.Status.APPROVED, course=None):
+        return Review.objects.create(
+            user=student, professor=professor, course=course or self.course, rating=rating, status=status
+        )
+
+    def test_list_is_not_paged_and_searches_code_and_title(self):
+        self.assertEqual(len(self.client.get("/api/courses/").data), 2)
+        by_code = self.client.get("/api/courses/", {"search": "inft"}).data
+        self.assertEqual([course["code"] for course in by_code], ["INFT3108"])
+        by_title = self.client.get("/api/courses/", {"search": "software"}).data
+        self.assertEqual([course["code"] for course in by_title], ["CSCI2208"])
+
+    def test_list_has_scores_from_approved_reviews_only(self):
+        self.review(self.students[0], self.professor, 4)
+        self.review(self.students[1], self.professor, 1, status=Review.Status.PENDING)
+        course = self.client.get("/api/courses/", {"search": "CSCI"}).data[0]
+        self.assertEqual(course["average_rating"], 4.0)
+        self.assertEqual(course["review_count"], 1)
+
+    def test_order_by_rating(self):
+        self.review(self.students[0], self.professor, 2)
+        self.review(self.students[0], self.professor, 5, course=self.other_course)
+        codes = [course["code"] for course in self.client.get("/api/courses/", {"ordering": "rating"}).data]
+        self.assertEqual(codes, ["INFT3108", "CSCI2208"])
+
+    def test_detail_lists_professors_rated_for_the_course(self):
+        self.review(self.students[0], self.professor, 5)
+        self.review(self.students[1], self.professor, 3)
+        self.review(self.students[2], self.other_professor, 2)
+        self.review(self.students[2], self.professor, 1, status=Review.Status.REJECTED, course=self.other_course)
+        data = self.client.get(f"/api/courses/{self.course.id}/").data
+        self.assertEqual(data["review_count"], 3)
+        self.assertEqual(data["rating_distribution"]["5"], 1)
+        self.assertEqual(
+            [(row["full_name"], row["average_rating"], row["review_count"]) for row in data["professors"]],
+            [("Test Professor", 4.0, 2), ("Another Lecturer", 2.0, 1)],
+        )
+
+    def test_course_reviews_show_the_professor_but_not_the_author(self):
+        self.review(self.students[0], self.professor, 5)
+        self.review(self.students[1], self.other_professor, 4, status=Review.Status.PENDING)
+        data = self.client.get(f"/api/courses/{self.course.id}/reviews/").data
+        self.assertEqual(data["count"], 1)
+        review = data["results"][0]
+        self.assertEqual(review["professor"], {"id": self.professor.id, "full_name": "Test Professor"})
+        self.assertNotIn("user", review)
+
+    def test_unknown_course_is_404(self):
+        self.assertEqual(self.client.get("/api/courses/999/").status_code, 404)

@@ -33,7 +33,10 @@ export default function ProfessorPage() {
         <h1>{professor.full_name}</h1>
       </header>
 
-      <RatingSummary professor={professor} />
+      <RatingSummary
+        item={professor}
+        emptyText="No approved reviews yet. If you studied with this professor, yours can be the first."
+      />
 
       {reviews.length > 0 && (
         <section className="detail-reviews">

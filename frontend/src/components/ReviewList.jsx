@@ -1,8 +1,10 @@
+import { Link } from "react-router-dom";
+
 function formatDate(isoString) {
   return new Date(isoString).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 
-export default function ReviewList({ reviews }) {
+export default function ReviewList({ reviews, show = "course" }) {
   if (reviews.length === 0) return null;
 
   return (
@@ -13,7 +15,11 @@ export default function ReviewList({ reviews }) {
             <span className="review-rating">
               <strong>{review.rating}</strong> / 5
             </span>
-            <span className="badge">{review.course.code} {review.course.title}</span>
+            {show === "course" ? (
+              <Link to={`/courses/${review.course.id}`} className="badge">{review.course.code} {review.course.title}</Link>
+            ) : (
+              <Link to={`/professors/${review.professor.id}`} className="badge">{review.professor.full_name}</Link>
+            )}
             <span className="review-date">{formatDate(review.created_at)}</span>
           </div>
           {review.comment && <p className="review-comment">{review.comment}</p>}

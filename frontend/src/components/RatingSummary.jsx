@@ -1,11 +1,11 @@
 // Average rating plus how many students gave 5, 4, 3, 2 and 1.
-export default function RatingSummary({ professor }) {
-  const { average_rating: average, review_count: count, rating_distribution: distribution } = professor;
+export default function RatingSummary({ item, emptyText }) {
+  const { average_rating: average, review_count: count, rating_distribution: distribution } = item;
 
   if (!count) {
     return (
       <section className="scorecard scorecard-empty">
-        <p>No approved reviews yet. If you studied with this professor, yours can be the first.</p>
+        <p>{emptyText}</p>
       </section>
     );
   }

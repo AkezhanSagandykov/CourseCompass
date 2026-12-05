@@ -160,3 +160,10 @@ label { display: grid; gap: 0.35rem; font-weight: 500; }
   background: linear-gradient(transparent 55%, var(--marker) 55%); padding: 0 0.1rem;
 }
 .review-date { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+
+/* Professors / Courses tabs on the search page */
+.tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; margin-bottom: 0.85rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
+.tab { border: none; background: none; border-radius: 999px; padding: 0.4rem 1rem; font-weight: 600; color: var(--muted); }
+.tab.selected { background: var(--ink); color: var(--surface); }
+a.badge { text-decoration: none; }
+a.badge:hover { text-decoration: underline; text-decoration-color: var(--ink); }

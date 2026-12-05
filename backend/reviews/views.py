@@ -3,12 +3,14 @@ from django.db.models import Avg, Count, F, Q
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
+from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
 from .models import Course, Professor, Review
 from .schools import school_name, school_order
 from .serializers import (
-    CourseSerializer,
+    CourseDetailSerializer,
+    CourseListSerializer,
     ProfessorDetailSerializer,
     ProfessorSerializer,
     ReviewCreateSerializer,
@@ -21,6 +23,15 @@ ORDERINGS = {
     "reviews": F("review_count").desc(),
     "name": F("full_name").asc(),
 }
+COURSE_ORDERINGS = {**ORDERINGS, "name": F("code").asc(), "code": F("code").asc()}
+
+
+def with_scores(queryset):
+    """Average rating and number of reviews, counting approved reviews only."""
+    return queryset.annotate(
+        average_rating=Avg("reviews__rating", filter=APPROVED),
+        review_count=Count("reviews", filter=APPROVED),
+    )
 
 
 class ProfessorViewSet(viewsets.ReadOnlyModelViewSet):
@@ -32,10 +43,7 @@ class ProfessorViewSet(viewsets.ReadOnlyModelViewSet):
     """
 
     def get_queryset(self):
-        queryset = Professor.objects.annotate(
-            average_rating=Avg("reviews__rating", filter=APPROVED),
-            review_count=Count("reviews", filter=APPROVED),
-        )
+        queryset = with_scores(Professor.objects.all())
         params = self.request.query_params
         if search := params.get("search", "").strip():
             queryset = queryset.filter(full_name__icontains=search)
@@ -49,7 +57,7 @@ class ProfessorViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True)
     def reviews(self, request, pk=None):
         professor = self.get_object()
-        queryset = professor.reviews.filter(status=Review.Status.APPROVED).select_related("course")
+        queryset = professor.reviews.filter(status=Review.Status.APPROVED).select_related("course", "professor")
         page = self.paginate_queryset(queryset)
         return self.get_paginated_response(ReviewSerializer(page, many=True).data)
 
@@ -61,12 +69,31 @@ class ProfessorViewSet(viewsets.ReadOnlyModelViewSet):
         return Response([{"code": code, "name": school_name(code)} for code in codes])
 
 
-class CourseListView(generics.ListAPIView):
-    """GET /api/courses/ — all courses, for the review form."""
+class CourseViewSet(viewsets.ReadOnlyModelViewSet):
+    """
+    GET /api/courses/?search=&ordering=code|rating|reviews — all courses (no pages: the review form needs the full list)
+    GET /api/courses/<id>/ — one course: scores and the professors students rated for it
+    GET /api/courses/<id>/reviews/ — approved reviews of the course, with the professor of each
+    """
 
-    queryset = Course.objects.all()
-    serializer_class = CourseSerializer
     pagination_class = None
+
+    def get_queryset(self):
+        queryset = with_scores(Course.objects.all())
+        params = self.request.query_params
+        if search := params.get("search", "").strip():
+            queryset = queryset.filter(Q(code__icontains=search) | Q(title__icontains=search))
+        return queryset.order_by(COURSE_ORDERINGS.get(params.get("ordering"), COURSE_ORDERINGS["code"]))
+
+    def get_serializer_class(self):
+        return CourseDetailSerializer if self.action == "retrieve" else CourseListSerializer
+
+    @action(detail=True, pagination_class=PageNumberPagination)
+    def reviews(self, request, pk=None):
+        course = self.get_object()
+        queryset = course.reviews.filter(status=Review.Status.APPROVED).select_related("course", "professor")
+        page = self.paginate_queryset(queryset)
+        return self.get_paginated_response(ReviewSerializer(page, many=True).data)
 
 
 class ReviewCreateView(generics.CreateAPIView):
