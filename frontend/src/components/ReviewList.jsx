@@ -1,4 +1,5 @@
 import { Link } from "react-router-dom";
+import { CRITERIA } from "../criteria.js";
 
 function formatDate(isoString) {
   return new Date(isoString).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -22,6 +23,13 @@ export default function ReviewList({ reviews, show = "course" }) {
             )}
             <span className="review-date">{formatDate(review.created_at)}</span>
           </div>
+          {review.criteria && (
+            <ul className="review-scores" aria-label="Scores">
+              {CRITERIA.map(({ key, label }) => (
+                <li key={key}>{label} <strong>{review.criteria[key]}</strong></li>
+              ))}
+            </ul>
+          )}
           {review.comment && <p className="review-comment">{review.comment}</p>}
         </li>
       ))}

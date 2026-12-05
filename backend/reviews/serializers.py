@@ -1,12 +1,20 @@
 from django.db.models import Avg, Count
 from rest_framework import serializers
 
+from .criteria import CRITERIA_FIELDS
 from .models import Course, Professor, Review
 from .schools import school_name
 
 
 def rounded(value):
     return round(value, 1) if value is not None else None
+
+
+def criteria_averages(reviews):
+    """Average of each criterion over approved reviews; None for a criterion nobody rated yet."""
+    approved = reviews.filter(status=Review.Status.APPROVED)
+    averages = approved.aggregate(**{field: Avg(field) for field in CRITERIA_FIELDS})
+    return {field: rounded(value) for field, value in averages.items()}
 
 
 def rating_distribution(reviews):
@@ -39,12 +47,16 @@ class ProfessorDetailSerializer(ProfessorSerializer):
     """One professor: adds how many approved reviews gave 1, 2, 3, 4 and 5."""
 
     rating_distribution = serializers.SerializerMethodField()
+    criteria_averages = serializers.SerializerMethodField()
 
     class Meta(ProfessorSerializer.Meta):
-        fields = ProfessorSerializer.Meta.fields + ["rating_distribution"]
+        fields = ProfessorSerializer.Meta.fields + ["rating_distribution", "criteria_averages"]
 
     def get_rating_distribution(self, obj):
         return rating_distribution(obj.reviews)
+
+    def get_criteria_averages(self, obj):
+        return criteria_averages(obj.reviews)
 
 
 class CourseSerializer(serializers.ModelSerializer):
@@ -71,13 +83,17 @@ class CourseDetailSerializer(CourseListSerializer):
     """One course: rating distribution and the professors students rated for this course."""
 
     rating_distribution = serializers.SerializerMethodField()
+    criteria_averages = serializers.SerializerMethodField()
     professors = serializers.SerializerMethodField()
 
     class Meta(CourseListSerializer.Meta):
-        fields = CourseListSerializer.Meta.fields + ["rating_distribution", "professors"]
+        fields = CourseListSerializer.Meta.fields + ["rating_distribution", "criteria_averages", "professors"]
 
     def get_rating_distribution(self, obj):
         return rating_distribution(obj.reviews)
+
+    def get_criteria_averages(self, obj):
+        return criteria_averages(obj.reviews)
 
     def get_professors(self, obj):
         rows = (
@@ -109,17 +125,25 @@ class ReviewSerializer(serializers.ModelSerializer):
 
     course = CourseSerializer()
     professor = ProfessorShortSerializer()
+    criteria = serializers.SerializerMethodField()
 
     class Meta:
         model = Review
-        fields = ["id", "professor", "course", "rating", "comment", "created_at"]
+        fields = ["id", "professor", "course", "rating", "criteria", "comment", "created_at"]
+
+    def get_criteria(self, obj):
+        """{"clarity": 4, ...}, or null for a review written before the five criteria existed."""
+        values = {field: getattr(obj, field) for field in CRITERIA_FIELDS}
+        return values if any(value is not None for value in values.values()) else None
 
 
 class ReviewCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
-        fields = ["id", "professor", "course", "rating", "comment", "status"]
+        fields = ["id", "professor", "course", "rating", *CRITERIA_FIELDS, "comment", "status"]
         read_only_fields = ["id", "status"]
+        # The model allows NULL only for old reviews; every new review must rate all five criteria
+        extra_kwargs = {field: {"required": True, "allow_null": False} for field in CRITERIA_FIELDS}
         validators = []  # the one-review rule is checked below with a clear message
 
     def validate(self, attrs):

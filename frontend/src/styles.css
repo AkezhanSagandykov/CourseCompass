@@ -167,3 +167,9 @@ label { display: grid; gap: 0.35rem; font-weight: 500; }
 .tab.selected { background: var(--ink); color: var(--surface); }
 a.badge { text-decoration: none; }
 a.badge:hover { text-decoration: underline; text-decoration-color: var(--ink); }
+
+/* Five criteria */
+.criteria-bars { grid-column: 1 / -1; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.criteria-fields { display: grid; gap: 0.9rem; padding: 1rem; background: var(--paper); border-radius: var(--radius-small); }
+.review-scores { list-style: none; padding: 0; margin: 0.6rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; color: var(--muted); font-size: 0.88rem; }
+.review-scores strong { color: var(--ink); font-variant-numeric: tabular-nums; }

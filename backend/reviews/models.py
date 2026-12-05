@@ -4,6 +4,15 @@ from django.core.validators import MaxValueValidator, MinValueValidator
 from django.db import models
 from django.db.models import Q
 
+from .criteria import CRITERIA, CRITERIA_FIELDS
+
+
+def score_field(label, help_text):
+    # NULL only for reviews written before the five criteria existed; the API requires them for new reviews
+    return models.PositiveSmallIntegerField(
+        label, null=True, blank=True, help_text=help_text, validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+
 
 class Professor(models.Model):
     full_name = models.CharField(max_length=200)
@@ -36,7 +45,14 @@ class Review(models.Model):
     user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reviews")
     professor = models.ForeignKey(Professor, on_delete=models.CASCADE, related_name="reviews")
     course = models.ForeignKey(Course, on_delete=models.CASCADE, related_name="reviews")
-    rating = models.PositiveSmallIntegerField(validators=[MinValueValidator(1), MaxValueValidator(5)])
+    rating = models.PositiveSmallIntegerField(
+        "overall rating", validators=[MinValueValidator(1), MaxValueValidator(5)]
+    )
+    clarity = score_field(*CRITERIA[0][1:])
+    workload = score_field(*CRITERIA[1][1:])
+    difficulty = score_field(*CRITERIA[2][1:])
+    grading_fairness = score_field(*CRITERIA[3][1:])
+    usefulness = score_field(*CRITERIA[4][1:])
     comment = models.TextField(max_length=500, blank=True)
     # Every review starts as pending and appears on the site only after an admin approves it
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
@@ -49,6 +65,13 @@ class Review(models.Model):
                 fields=["user", "professor", "course"], name="one_review_per_user_professor_course"
             ),
             models.CheckConstraint(condition=Q(rating__gte=1, rating__lte=5), name="review_rating_between_1_and_5"),
+            *[
+                models.CheckConstraint(
+                    condition=Q(**{f"{field}__isnull": True}) | Q(**{f"{field}__gte": 1, f"{field}__lte": 5}),
+                    name=f"review_{field}_between_1_and_5",
+                )
+                for field in CRITERIA_FIELDS
+            ],
         ]
 
     def __str__(self):

@@ -11,6 +11,7 @@ from .models import Course, Professor, Review
 from .schools import load_schools, school_name
 
 User = get_user_model()
+OMIT = object()  # leaves a field out of the request
 
 
 class ReviewApiTests(APITestCase):
@@ -22,8 +23,12 @@ class ReviewApiTests(APITestCase):
         self.student = User.objects.create_user(email="student@kbtu.kz", password="Str0ng-pass-123", is_active=True)
 
     def post_review(self, **overrides):
-        payload = {"professor": self.professor.id, "course": self.course.id, "rating": 5, "comment": "Clear lectures."}
+        payload = {
+            "professor": self.professor.id, "course": self.course.id, "rating": 5, "comment": "Clear lectures.",
+            "clarity": 5, "workload": 3, "difficulty": 4, "grading_fairness": 4, "usefulness": 5,
+        }
         payload.update(overrides)
+        payload = {key: value for key, value in payload.items() if value is not OMIT}
         self.client.force_authenticate(self.student)
         return self.client.post("/api/reviews/", payload, format="json")
 
@@ -228,3 +233,62 @@ class CourseApiTests(APITestCase):
 
     def test_unknown_course_is_404(self):
         self.assertEqual(self.client.get("/api/courses/999/").status_code, 404)
+
+
+
+class CriteriaTests(APITestCase):
+    def setUp(self):
+        self.professor = Professor.objects.create(full_name="Test Professor", faculty="SITE")
+        self.course = Course.objects.create(code="CSCI2208", title="Software Engineering")
+        self.students = [
+            User.objects.create_user(email=f"c{n}@kbtu.kz", password="Str0ng-pass-123", is_active=True) for n in range(3)
+        ]
+
+    def post(self, student, **scores):
+        payload = {"professor": self.professor.id, "course": self.course.id, "rating": 4,
+                   "clarity": 4, "workload": 3, "difficulty": 3, "grading_fairness": 4, "usefulness": 5}
+        payload.update(scores)
+        self.client.force_authenticate(student)
+        return self.client.post("/api/reviews/", payload, format="json")
+
+    def test_all_five_criteria_are_required(self):
+        for field in ["clarity", "workload", "difficulty", "grading_fairness", "usefulness"]:
+            self.client.force_authenticate(self.students[0])
+            payload = {"professor": self.professor.id, "course": self.course.id, "rating": 4,
+                       "clarity": 4, "workload": 3, "difficulty": 3, "grading_fairness": 4, "usefulness": 5}
+            del payload[field]
+            response = self.client.post("/api/reviews/", payload, format="json")
+            self.assertEqual(response.status_code, 400, field)
+            self.assertIn(field, response.data)
+        self.assertEqual(self.post(self.students[0], clarity=None).status_code, 400)
+        self.assertFalse(Review.objects.exists())
+
+    def test_criteria_must_be_between_1_and_5(self):
+        self.assertEqual(self.post(self.students[0], workload=0).status_code, 400)
+        self.assertEqual(self.post(self.students[0], usefulness=6).status_code, 400)
+
+    def test_averages_per_criterion_on_professor_and_course(self):
+        self.post(self.students[0], clarity=5, workload=2)
+        self.post(self.students[1], clarity=2, workload=5)
+        # A review from before the criteria existed has no scores and must not break the averages
+        Review.objects.create(user=self.students[2], professor=self.professor, course=self.course, rating=3)
+        Review.objects.update(status=Review.Status.APPROVED)
+
+        for url in [f"/api/professors/{self.professor.id}/", f"/api/courses/{self.course.id}/"]:
+            averages = self.client.get(url).data["criteria_averages"]
+            self.assertEqual(averages["clarity"], 3.5)
+            self.assertEqual(averages["workload"], 3.5)
+            self.assertEqual(averages["usefulness"], 5.0)
+
+    def test_each_review_shows_its_scores(self):
+        self.post(self.students[0], clarity=5)
+        Review.objects.create(user=self.students[1], professor=self.professor, course=self.course, rating=3)
+        Review.objects.update(status=Review.Status.APPROVED)
+        results = self.client.get(f"/api/professors/{self.professor.id}/reviews/").data["results"]
+        by_rating = {review["rating"]: review["criteria"] for review in results}
+        self.assertEqual(by_rating[4]["clarity"], 5)
+        self.assertIsNone(by_rating[3])
+
+    def test_no_reviews_means_no_averages(self):
+        averages = self.client.get(f"/api/professors/{self.professor.id}/").data["criteria_averages"]
+        self.assertEqual(set(averages.values()), {None})
