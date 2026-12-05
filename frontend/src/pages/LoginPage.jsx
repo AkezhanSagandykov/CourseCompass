@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useAuth } from "../auth.jsx";
+import { KBTU_DOMAIN, isKbtuEmail, normalizeEmail } from "../email.js";
 
 export default function LoginPage() {
   const { login } = useAuth();
@@ -11,8 +12,13 @@ export default function LoginPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    setError("");
+    if (!isKbtuEmail(email)) {
+      setError(`Use your @${KBTU_DOMAIN} email to log in.`);
+      return;
+    }
     try {
-      await login(email, password);
+      await login(normalizeEmail(email), password);
       navigate("/");
     } catch (apiError) {
       setError(apiError.message);
@@ -24,7 +30,7 @@ export default function LoginPage() {
       <h1>Log in</h1>
       <label>
         KBTU email
-        <input type="email" autoComplete="email" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <input type="email" autoComplete="email" placeholder={`name_surname@${KBTU_DOMAIN}`} value={email} onChange={(e) => setEmail(e.target.value)} required />
       </label>
       <label>
         Password

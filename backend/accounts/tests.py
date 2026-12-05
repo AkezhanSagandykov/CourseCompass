@@ -1,8 +1,10 @@
 from django.core import mail
-from django.test import override_settings
+from django.core.exceptions import ValidationError
+from django.test import SimpleTestCase, override_settings
 from rest_framework.test import APITestCase
 
 from .models import User
+from .validators import is_kbtu_email
 from .verification import make_token
 
 
@@ -38,3 +40,51 @@ class RegistrationTests(APITestCase):
     def test_broken_verification_token_is_rejected(self):
         response = self.client.get("/api/auth/verify/", {"token": "not-a-real-token"})
         self.assertEqual(response.status_code, 400)
+
+    def test_look_alike_domains_cannot_sign_up(self):
+        for email in ["a@notkbtu.kz", "a@kbtu.kz.com", "a@mail.kbtu.kz", "a@kbtu.com"]:
+            response = self.client.post("/api/auth/register/", {"email": email, "password": "Str0ng-pass-123"})
+            self.assertEqual(response.status_code, 400, email)
+        self.assertFalse(User.objects.exists())
+
+
+class KbtuOnlyLoginTests(APITestCase):
+    def test_non_kbtu_email_cannot_log_in(self):
+        response = self.client.post("/api/auth/login/", {"email": "someone@gmail.com", "password": "Str0ng-pass-123"})
+        self.assertEqual(response.status_code, 400)
+        self.assertNotIn("token", response.data)
+        self.assertIn("kbtu.kz", str(response.data["email"]))
+
+    def test_old_non_kbtu_account_cannot_log_in(self):
+        # An account saved before the rule existed, bypassing the manager
+        user = User(email="old_admin@gmail.com", is_active=True)
+        user.set_password("Str0ng-pass-123")
+        user.save()
+        response = self.client.post("/api/auth/login/", {"email": "old_admin@gmail.com", "password": "Str0ng-pass-123"})
+        self.assertEqual(response.status_code, 400)
+
+    def test_email_is_case_insensitive(self):
+        User.objects.create_user(email="a_student@kbtu.kz", password="Str0ng-pass-123", is_active=True)
+        response = self.client.post("/api/auth/login/", {"email": "A_Student@KBTU.kz", "password": "Str0ng-pass-123"})
+        self.assertEqual(response.status_code, 200)
+
+    def test_manager_refuses_non_kbtu_accounts_and_superusers(self):
+        with self.assertRaises(ValidationError):
+            User.objects.create_user(email="someone@gmail.com", password="Str0ng-pass-123")
+        with self.assertRaises(ValidationError):
+            User.objects.create_superuser(email="admin@gmail.com", password="Str0ng-pass-123")
+        self.assertFalse(User.objects.exists())
+
+    def test_model_validation_refuses_non_kbtu_email(self):
+        user = User(email="someone@gmail.com")
+        user.set_password("Str0ng-pass-123")
+        with self.assertRaises(ValidationError):
+            user.full_clean()
+
+
+class IsKbtuEmailTests(SimpleTestCase):
+    def test_exact_domain_only(self):
+        self.assertTrue(is_kbtu_email("name_surname@kbtu.kz"))
+        self.assertTrue(is_kbtu_email("Name@KBTU.KZ"))
+        for email in ["", "kbtu.kz", "a@b@kbtu.kz", "a@kbtu.kz.com", "a@mail.kbtu.kz", "a@notkbtu.kz"]:
+            self.assertFalse(is_kbtu_email(email), email)

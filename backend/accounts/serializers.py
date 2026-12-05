@@ -3,7 +3,13 @@ from django.contrib.auth import get_user_model
 from django.contrib.auth.password_validation import validate_password
 from rest_framework import serializers
 
+from .validators import is_kbtu_email
+
 User = get_user_model()
+
+
+def kbtu_email_error(action):
+    return f"Use your @{settings.ALLOWED_EMAIL_DOMAIN} email to {action}."
 
 
 class RegisterSerializer(serializers.Serializer):
@@ -12,9 +18,8 @@ class RegisterSerializer(serializers.Serializer):
 
     def validate_email(self, value):
         email = value.lower().strip()
-        domain = settings.ALLOWED_EMAIL_DOMAIN
-        if not email.endswith(f"@{domain}"):
-            raise serializers.ValidationError(f"Use your @{domain} email to sign up.")
+        if not is_kbtu_email(email):
+            raise serializers.ValidationError(kbtu_email_error("sign up"))
         if User.objects.filter(email=email).exists():
             raise serializers.ValidationError("An account with this email already exists.")
         return email
@@ -34,6 +39,12 @@ class RegisterSerializer(serializers.Serializer):
 class LoginSerializer(serializers.Serializer):
     email = serializers.EmailField()
     password = serializers.CharField(write_only=True)
+
+    def validate_email(self, value):
+        email = value.lower().strip()
+        if not is_kbtu_email(email):
+            raise serializers.ValidationError(kbtu_email_error("log in"))
+        return email
 
 
 class UserSerializer(serializers.ModelSerializer):
