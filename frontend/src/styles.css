@@ -173,3 +173,9 @@ a.badge:hover { text-decoration: underline; text-decoration-color: var(--ink); }
 .criteria-fields { display: grid; gap: 0.9rem; padding: 1rem; background: var(--paper); border-radius: var(--radius-small); }
 .review-scores { list-style: none; padding: 0; margin: 0.6rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; color: var(--muted); font-size: 0.88rem; }
 .review-scores strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* Semesters */
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.section-head h2 { margin: 0; }
+.section-head select { width: auto; max-width: 100%; }
+.badge-quiet { background: var(--paper); border: 1px solid var(--line); }

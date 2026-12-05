@@ -22,9 +22,10 @@ function ScoreField({ name, label, hint, value, onChange }) {
   );
 }
 
-export default function ReviewForm({ professorId, onSaved }) {
+export default function ReviewForm({ professorId, semesters, onSaved }) {
   const [courses, setCourses] = useState([]);
   const [course, setCourse] = useState("");
+  const [semester, setSemester] = useState("");
   const [rating, setRating] = useState(null);
   const [scores, setScores] = useState(NO_SCORES);
   const [comment, setComment] = useState("");
@@ -42,6 +43,10 @@ export default function ReviewForm({ professorId, onSaved }) {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!semester) {
+      setError("Choose the semester when you took the course.");
+      return;
+    }
     const missing = [
       ...(rating === null ? ["overall"] : []),
       ...CRITERIA.filter(({ key }) => scores[key] === null).map(({ label }) => label.toLowerCase()),
@@ -55,7 +60,7 @@ export default function ReviewForm({ professorId, onSaved }) {
     try {
       const data = await api("/reviews/", {
         method: "POST",
-        body: { professor: Number(professorId), course: Number(course), rating, ...scores, comment },
+        body: { professor: Number(professorId), course: Number(course), semester, rating, ...scores, comment },
       });
       onSaved(data.detail);
     } catch (apiError) {
@@ -77,6 +82,16 @@ export default function ReviewForm({ professorId, onSaved }) {
         <select value={course} onChange={(event) => setCourse(event.target.value)}>
           {courses.map((item) => (
             <option key={item.id} value={item.id}>{item.code} {item.title}</option>
+          ))}
+        </select>
+      </label>
+
+      <label>
+        Semester when you took it
+        <select value={semester} onChange={(event) => setSemester(event.target.value)}>
+          <option value="">Choose a semester</option>
+          {semesters.map((value) => (
+            <option key={value} value={value}>{value}</option>
           ))}
         </select>
       </label>

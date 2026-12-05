@@ -2,21 +2,19 @@ import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { api } from "../api.js";
 import RatingSummary from "../components/RatingSummary.jsx";
-import ReviewList from "../components/ReviewList.jsx";
+import ReviewSection from "../components/ReviewSection.jsx";
 import ScoreCell from "../components/ScoreCell.jsx";
+import { useSemesters } from "../semesters.js";
 
 export default function CoursePage() {
   const { id } = useParams();
+  const semesters = useSemesters();
   const [course, setCourse] = useState(null);
-  const [reviews, setReviews] = useState([]);
   const [error, setError] = useState("");
 
   useEffect(() => {
-    Promise.all([api(`/courses/${id}/`), api(`/courses/${id}/reviews/`)])
-      .then(([courseData, reviewData]) => {
-        setCourse(courseData);
-        setReviews(reviewData.results);
-      })
+    api(`/courses/${id}/`)
+      .then(setCourse)
       .catch((apiError) => setError(apiError.status === 404 ? "This course is not in the list." : apiError.message));
   }, [id]);
 
@@ -51,12 +49,7 @@ export default function CoursePage() {
         </section>
       )}
 
-      {reviews.length > 0 && (
-        <section className="detail-reviews">
-          <h2>What students say</h2>
-          <ReviewList reviews={reviews} show="professor" />
-        </section>
-      )}
+      <ReviewSection endpoint={`/courses/${id}/reviews/`} show="professor" semesters={semesters} />
 
       <p className="notice">
         Took this course? <Link to="/">Find your professor</Link> and rate the course on their page.

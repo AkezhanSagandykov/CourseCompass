@@ -3,12 +3,15 @@ from io import StringIO
 from django.contrib.admin.sites import AdminSite
 from django.contrib.auth import get_user_model
 from django.core.management import call_command
+from datetime import date
+
 from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APITestCase
 
 from .admin import ReviewAdmin
 from .models import Course, Professor, Review
 from .schools import load_schools, school_name
+from .semesters import recent_semesters, semester_sort_key
 
 User = get_user_model()
 OMIT = object()  # leaves a field out of the request
@@ -26,6 +29,7 @@ class ReviewApiTests(APITestCase):
         payload = {
             "professor": self.professor.id, "course": self.course.id, "rating": 5, "comment": "Clear lectures.",
             "clarity": 5, "workload": 3, "difficulty": 4, "grading_fairness": 4, "usefulness": 5,
+            "semester": recent_semesters()[0],
         }
         payload.update(overrides)
         payload = {key: value for key, value in payload.items() if value is not OMIT}
@@ -245,7 +249,7 @@ class CriteriaTests(APITestCase):
         ]
 
     def post(self, student, **scores):
-        payload = {"professor": self.professor.id, "course": self.course.id, "rating": 4,
+        payload = {"professor": self.professor.id, "course": self.course.id, "rating": 4, "semester": recent_semesters()[0],
                    "clarity": 4, "workload": 3, "difficulty": 3, "grading_fairness": 4, "usefulness": 5}
         payload.update(scores)
         self.client.force_authenticate(student)
@@ -254,7 +258,7 @@ class CriteriaTests(APITestCase):
     def test_all_five_criteria_are_required(self):
         for field in ["clarity", "workload", "difficulty", "grading_fairness", "usefulness"]:
             self.client.force_authenticate(self.students[0])
-            payload = {"professor": self.professor.id, "course": self.course.id, "rating": 4,
+            payload = {"professor": self.professor.id, "course": self.course.id, "rating": 4, "semester": recent_semesters()[0],
                        "clarity": 4, "workload": 3, "difficulty": 3, "grading_fairness": 4, "usefulness": 5}
             del payload[field]
             response = self.client.post("/api/reviews/", payload, format="json")
@@ -292,3 +296,70 @@ class CriteriaTests(APITestCase):
     def test_no_reviews_means_no_averages(self):
         averages = self.client.get(f"/api/professors/{self.professor.id}/").data["criteria_averages"]
         self.assertEqual(set(averages.values()), {None})
+
+
+
+class SemesterListTests(SimpleTestCase):
+    def test_current_semester_first_then_older(self):
+        self.assertEqual(recent_semesters(date(2026, 12, 5), 4), ["Fall 2026", "Summer 2026", "Spring 2026", "Fall 2025"])
+        self.assertEqual(recent_semesters(date(2027, 2, 1), 2), ["Spring 2027", "Fall 2026"])
+        self.assertEqual(recent_semesters(date(2026, 6, 15), 2), ["Summer 2026", "Spring 2026"])
+        self.assertEqual(len(recent_semesters()), 12)
+
+    def test_sort_key_orders_newest_first(self):
+        values = ["Spring 2026", "", "Fall 2025", "Fall 2026"]
+        self.assertEqual(sorted(values, key=semester_sort_key, reverse=True), ["Fall 2026", "Spring 2026", "Fall 2025", ""])
+
+
+class SemesterTests(APITestCase):
+    def setUp(self):
+        self.professor = Professor.objects.create(full_name="Test Professor", faculty="SITE")
+        self.other_professor = Professor.objects.create(full_name="Another Lecturer", faculty="SITE")
+        self.course = Course.objects.create(code="CSCI2208", title="Software Engineering")
+        self.student = User.objects.create_user(email="sem@kbtu.kz", password="Str0ng-pass-123", is_active=True)
+        self.this, self.last = recent_semesters()[0], recent_semesters()[1]
+
+    def post(self, semester, professor=None):
+        self.client.force_authenticate(self.student)
+        return self.client.post("/api/reviews/", {
+            "professor": (professor or self.professor).id, "course": self.course.id, "semester": semester, "rating": 4,
+            "clarity": 4, "workload": 3, "difficulty": 3, "grading_fairness": 4, "usefulness": 5,
+        }, format="json")
+
+    def test_semester_is_required_and_must_be_from_the_list(self):
+        self.assertEqual(self.post("").status_code, 400)
+        self.assertEqual(self.post("Winter 2026").status_code, 400)
+        self.assertEqual(self.post("Fall 2009").status_code, 400)
+        self.assertEqual(self.client.get("/api/semesters/").data, recent_semesters())
+
+    def test_one_review_per_course_per_semester(self):
+        self.assertEqual(self.post(self.this).status_code, 201)
+        again = self.post(self.this)
+        self.assertEqual(again.status_code, 400)
+        self.assertIn(self.this, again.data["non_field_errors"][0])
+        # A retake in another semester can be rated again
+        self.assertEqual(self.post(self.last).status_code, 201)
+
+    def test_review_shows_its_semester_and_can_be_filtered(self):
+        self.post(self.this)
+        self.post(self.last)
+        self.post(self.last, professor=self.other_professor)
+        Review.objects.update(status=Review.Status.APPROVED)
+        url = f"/api/professors/{self.professor.id}/reviews/"
+        self.assertEqual(self.client.get(url).data["count"], 2)
+        filtered = self.client.get(url, {"semester": self.last}).data
+        self.assertEqual([review["semester"] for review in filtered["results"]], [self.last])
+        # The course page filters the same way
+        course_reviews = self.client.get(f"/api/courses/{self.course.id}/reviews/", {"semester": self.last}).data
+        self.assertEqual(course_reviews["count"], 2)
+
+    def test_lists_filtered_by_semester_count_only_that_semester(self):
+        self.post(self.this)
+        self.post(self.last, professor=self.other_professor)
+        Review.objects.update(status=Review.Status.APPROVED)
+        names = [p["full_name"] for p in self.client.get("/api/professors/", {"semester": self.this}).data["results"]]
+        self.assertEqual(names, ["Test Professor"])
+        courses = self.client.get("/api/courses/", {"semester": self.this}).data
+        self.assertEqual(courses[0]["review_count"], 1)
+        # A detail page still opens with a semester that has no reviews
+        self.assertEqual(self.client.get(f"/api/professors/{self.other_professor.id}/reviews/", {"semester": self.this}).status_code, 200)

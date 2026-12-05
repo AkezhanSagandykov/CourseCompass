@@ -21,6 +21,7 @@ export default function ReviewList({ reviews, show = "course" }) {
             ) : (
               <Link to={`/professors/${review.professor.id}`} className="badge">{review.professor.full_name}</Link>
             )}
+            {review.semester && <span className="badge badge-quiet">Took it in {review.semester}</span>}
             <span className="review-date">{formatDate(review.created_at)}</span>
           </div>
           {review.criteria && (

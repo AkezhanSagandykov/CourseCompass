@@ -4,22 +4,20 @@ import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import RatingSummary from "../components/RatingSummary.jsx";
 import ReviewForm from "../components/ReviewForm.jsx";
-import ReviewList from "../components/ReviewList.jsx";
+import ReviewSection from "../components/ReviewSection.jsx";
+import { useSemesters } from "../semesters.js";
 
 export default function ProfessorPage() {
   const { id } = useParams();
   const { user } = useAuth();
+  const semesters = useSemesters();
   const [professor, setProfessor] = useState(null);
-  const [reviews, setReviews] = useState([]);
   const [error, setError] = useState("");
   const [savedMessage, setSavedMessage] = useState("");
 
   useEffect(() => {
-    Promise.all([api(`/professors/${id}/`), api(`/professors/${id}/reviews/`)])
-      .then(([professorData, reviewData]) => {
-        setProfessor(professorData);
-        setReviews(reviewData.results);
-      })
+    api(`/professors/${id}/`)
+      .then(setProfessor)
       .catch((apiError) => setError(apiError.status === 404 ? "This professor is not in the list." : apiError.message));
   }, [id]);
 
@@ -38,18 +36,13 @@ export default function ProfessorPage() {
         emptyText="No approved reviews yet. If you studied with this professor, yours can be the first."
       />
 
-      {reviews.length > 0 && (
-        <section className="detail-reviews">
-          <h2>What students say</h2>
-          <ReviewList reviews={reviews} />
-        </section>
-      )}
+      <ReviewSection endpoint={`/professors/${id}/reviews/`} show="course" semesters={semesters} />
 
       <section className="detail-form">
         {savedMessage ? (
           <p className="success">{savedMessage}</p>
         ) : user ? (
-          <ReviewForm professorId={id} onSaved={setSavedMessage} />
+          <ReviewForm professorId={id} semesters={semesters} onSaved={setSavedMessage} />
         ) : (
           <p className="notice">
             <Link to="/login">Log in</Link> with your KBTU email to rate this professor.

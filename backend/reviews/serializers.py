@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from .criteria import CRITERIA_FIELDS
 from .models import Course, Professor, Review
+from .semesters import recent_semesters
 from .schools import school_name
 
 
@@ -129,7 +130,7 @@ class ReviewSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Review
-        fields = ["id", "professor", "course", "rating", "criteria", "comment", "created_at"]
+        fields = ["id", "professor", "course", "semester", "rating", "criteria", "comment", "created_at"]
 
     def get_criteria(self, obj):
         """{"clarity": 4, ...}, or null for a review written before the five criteria existed."""
@@ -140,16 +141,29 @@ class ReviewSerializer(serializers.ModelSerializer):
 class ReviewCreateSerializer(serializers.ModelSerializer):
     class Meta:
         model = Review
-        fields = ["id", "professor", "course", "rating", *CRITERIA_FIELDS, "comment", "status"]
+        fields = ["id", "professor", "course", "semester", "rating", *CRITERIA_FIELDS, "comment", "status"]
         read_only_fields = ["id", "status"]
         # The model allows NULL only for old reviews; every new review must rate all five criteria
-        extra_kwargs = {field: {"required": True, "allow_null": False} for field in CRITERIA_FIELDS}
+        extra_kwargs = {
+            **{field: {"required": True, "allow_null": False} for field in CRITERIA_FIELDS},
+            "semester": {"required": True, "allow_blank": False},
+        }
         validators = []  # the one-review rule is checked below with a clear message
+
+    def validate_semester(self, value):
+        if value not in recent_semesters():
+            raise serializers.ValidationError("Choose a semester from the list, for example “Fall 2026”.")
+        return value
 
     def validate(self, attrs):
         user = self.context["request"].user
-        if Review.objects.filter(user=user, professor=attrs["professor"], course=attrs["course"]).exists():
-            raise serializers.ValidationError(
-                {"non_field_errors": ["You have already reviewed this professor for this course."]}
-            )
+        same = Review.objects.filter(
+            user=user, professor=attrs["professor"], course=attrs["course"], semester=attrs["semester"]
+        )
+        if same.exists():
+            raise serializers.ValidationError({"non_field_errors": [already_reviewed_message(attrs["semester"])]})
         return attrs
+
+
+def already_reviewed_message(semester):
+    return f"You have already reviewed this professor for this course in {semester}."

@@ -15,7 +15,9 @@ from .serializers import (
     ProfessorSerializer,
     ReviewCreateSerializer,
     ReviewSerializer,
+    already_reviewed_message,
 )
+from .semesters import recent_semesters
 
 APPROVED = Q(reviews__status=Review.Status.APPROVED)
 ORDERINGS = {
@@ -26,25 +28,43 @@ ORDERINGS = {
 COURSE_ORDERINGS = {**ORDERINGS, "name": F("code").asc(), "code": F("code").asc()}
 
 
-def with_scores(queryset):
-    """Average rating and number of reviews, counting approved reviews only."""
-    return queryset.annotate(
-        average_rating=Avg("reviews__rating", filter=APPROVED),
-        review_count=Count("reviews", filter=APPROVED),
+def with_scores(queryset, semester=""):
+    """
+    Average rating and number of reviews, counting approved reviews only.
+    With a semester, only reviews from that semester count, and items without such reviews are left out.
+    """
+    approved = APPROVED & Q(reviews__semester=semester) if semester else APPROVED
+    queryset = queryset.annotate(
+        average_rating=Avg("reviews__rating", filter=approved),
+        review_count=Count("reviews", filter=approved),
     )
+    return queryset.filter(review_count__gt=0) if semester else queryset
+
+
+def list_semester(view):
+    """?semester= narrows the list only; a detail page and its reviews must open for any semester."""
+    return view.request.query_params.get("semester", "").strip() if view.action == "list" else ""
+
+
+def approved_reviews(reviews, request):
+    """Approved reviews, newest first, optionally of one semester (?semester=Fall 2026)."""
+    queryset = reviews.filter(status=Review.Status.APPROVED).select_related("course", "professor")
+    if semester := request.query_params.get("semester", "").strip():
+        queryset = queryset.filter(semester=semester)
+    return queryset
 
 
 class ProfessorViewSet(viewsets.ReadOnlyModelViewSet):
     """
-    GET /api/professors/?search=&faculty=&ordering=rating|reviews|name
+    GET /api/professors/?search=&faculty=&semester=&ordering=rating|reviews|name
     GET /api/professors/<id>/
-    GET /api/professors/<id>/reviews/
+    GET /api/professors/<id>/reviews/?semester=
     GET /api/professors/faculties/
     """
 
     def get_queryset(self):
-        queryset = with_scores(Professor.objects.all())
         params = self.request.query_params
+        queryset = with_scores(Professor.objects.all(), list_semester(self))
         if search := params.get("search", "").strip():
             queryset = queryset.filter(full_name__icontains=search)
         if faculty := params.get("faculty", "").strip():
@@ -56,9 +76,7 @@ class ProfessorViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=True)
     def reviews(self, request, pk=None):
-        professor = self.get_object()
-        queryset = professor.reviews.filter(status=Review.Status.APPROVED).select_related("course", "professor")
-        page = self.paginate_queryset(queryset)
+        page = self.paginate_queryset(approved_reviews(self.get_object().reviews, request))
         return self.get_paginated_response(ReviewSerializer(page, many=True).data)
 
     @action(detail=False, pagination_class=None)
@@ -71,7 +89,7 @@ class ProfessorViewSet(viewsets.ReadOnlyModelViewSet):
 
 class CourseViewSet(viewsets.ReadOnlyModelViewSet):
     """
-    GET /api/courses/?search=&ordering=code|rating|reviews — all courses (no pages: the review form needs the full list)
+    GET /api/courses/?search=&semester=&ordering=code|rating|reviews — all courses (no pages: the review form needs the full list)
     GET /api/courses/<id>/ — one course: scores and the professors students rated for it
     GET /api/courses/<id>/reviews/ — approved reviews of the course, with the professor of each
     """
@@ -79,8 +97,8 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
     pagination_class = None
 
     def get_queryset(self):
-        queryset = with_scores(Course.objects.all())
         params = self.request.query_params
+        queryset = with_scores(Course.objects.all(), list_semester(self))
         if search := params.get("search", "").strip():
             queryset = queryset.filter(Q(code__icontains=search) | Q(title__icontains=search))
         return queryset.order_by(COURSE_ORDERINGS.get(params.get("ordering"), COURSE_ORDERINGS["code"]))
@@ -90,9 +108,7 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=True, pagination_class=PageNumberPagination)
     def reviews(self, request, pk=None):
-        course = self.get_object()
-        queryset = course.reviews.filter(status=Review.Status.APPROVED).select_related("course", "professor")
-        page = self.paginate_queryset(queryset)
+        page = self.paginate_queryset(approved_reviews(self.get_object().reviews, request))
         return self.get_paginated_response(ReviewSerializer(page, many=True).data)
 
 
@@ -106,9 +122,18 @@ class ReviewCreateView(generics.CreateAPIView):
         try:
             serializer.save(user=self.request.user, status=Review.Status.PENDING)
         except IntegrityError:  # two identical requests at the same moment
-            raise ValidationError({"non_field_errors": ["You have already reviewed this professor for this course."]})
+            raise ValidationError(
+                {"non_field_errors": [already_reviewed_message(serializer.validated_data["semester"])]}
+            )
 
     def create(self, request, *args, **kwargs):
         response = super().create(request, *args, **kwargs)
         response.data["detail"] = "Thanks! Your review will appear after a moderator approves it."
         return response
+
+
+class SemesterListView(generics.GenericAPIView):
+    """GET /api/semesters/ — semesters a review can name, the current one first."""
+
+    def get(self, request):
+        return Response(recent_semesters())

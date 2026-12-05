@@ -53,6 +53,8 @@ class Review(models.Model):
     difficulty = score_field(*CRITERIA[2][1:])
     grading_fairness = score_field(*CRITERIA[3][1:])
     usefulness = score_field(*CRITERIA[4][1:])
+    # "Fall 2026": when the student took the course. Empty only for reviews written before semesters existed
+    semester = models.CharField(max_length=11, blank=True, default="")
     comment = models.TextField(max_length=500, blank=True)
     # Every review starts as pending and appears on the site only after an admin approves it
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
@@ -61,8 +63,9 @@ class Review(models.Model):
     class Meta:
         ordering = ["-created_at"]
         constraints = [
+            # One review per student for a professor and course in each semester (a retake can be rated again)
             models.UniqueConstraint(
-                fields=["user", "professor", "course"], name="one_review_per_user_professor_course"
+                fields=["user", "professor", "course", "semester"], name="one_review_per_course_and_semester"
             ),
             models.CheckConstraint(condition=Q(rating__gte=1, rating__lte=5), name="review_rating_between_1_and_5"),
             *[

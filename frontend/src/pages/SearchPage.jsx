@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useSearchParams } from "react-router-dom";
 import { api } from "../api.js";
 import ScoreCell from "../components/ScoreCell.jsx";
+import { useSemesters } from "../semesters.js";
 
 const MODES = {
   professors: { label: "Professors", placeholder: "Professor name", empty: "No professor with that name. Try part of the surname." },
@@ -15,6 +16,8 @@ export default function SearchPage() {
 
   const [query, setQuery] = useState("");
   const [faculty, setFaculty] = useState("");
+  const [semester, setSemester] = useState("");
+  const semesters = useSemesters();
   const [ordering, setOrdering] = useState("name");
   const [faculties, setFaculties] = useState([]);
   const [items, setItems] = useState([]);
@@ -36,6 +39,7 @@ export default function SearchPage() {
   function searchParamsFor(pageNumber) {
     const params = new URLSearchParams({ ordering });
     if (query.trim()) params.set("search", query.trim());
+    if (semester) params.set("semester", semester);
     if (mode === "professors") {
       params.set("page", pageNumber);
       if (faculty) params.set("faculty", faculty);
@@ -65,7 +69,7 @@ export default function SearchPage() {
       cancelled = true;
       clearTimeout(timer);
     };
-  }, [mode, query, faculty, ordering]);
+  }, [mode, query, faculty, semester, ordering]);
 
   // "Show more" adds the next page of professors to the list
   function showMore() {
@@ -118,6 +122,12 @@ export default function SearchPage() {
             ))}
           </select>
         )}
+        <select value={semester} onChange={(event) => setSemester(event.target.value)} aria-label="Semester">
+          <option value="">Any semester</option>
+          {semesters.map((value) => (
+            <option key={value} value={value}>Rated for {value}</option>
+          ))}
+        </select>
         <select value={ordering} onChange={(event) => setOrdering(event.target.value)} aria-label="Sort by">
           <option value="name">{mode === "courses" ? "Sort by code" : "Sort by name"}</option>
           <option value="rating">Highest rating first</option>
@@ -126,7 +136,9 @@ export default function SearchPage() {
       </div>
 
       {error && <p className="error" role="alert">{error}</p>}
-      {!error && !loading && items.length === 0 && <p className="notice">{MODES[mode].empty}</p>}
+      {!error && !loading && items.length === 0 && (
+        <p className="notice">{semester ? `Nothing was rated for ${semester} yet.` : MODES[mode].empty}</p>
+      )}
 
       <ul className={`results${loading ? " is-loading" : ""}`}>
         {mode === "professors"
