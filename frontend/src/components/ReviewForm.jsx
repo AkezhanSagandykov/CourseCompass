@@ -36,15 +36,16 @@ export default function ReviewForm({ professorId, semesters, onSaved }) {
 
   useEffect(() => {
     api("/courses/")
-      .then((data) => {
-        setCourses(data);
-        setCourse(data[0]?.id ?? "");
-      })
+      .then(setCourses)
       .catch((apiError) => setError(apiError.message));
   }, []);
 
   async function handleSubmit(event) {
     event.preventDefault();
+    if (!course) {
+      setError("Choose the course you took with this professor.");
+      return;
+    }
     if (!semester) {
       setError("Choose the semester when you took the course.");
       return;
@@ -85,6 +86,7 @@ export default function ReviewForm({ professorId, semesters, onSaved }) {
       <label>
         Course you took with this professor
         <select value={course} onChange={(event) => setCourse(event.target.value)}>
+          <option value="">Choose a course</option>
           {courses.map((item) => (
             <option key={item.id} value={item.id}>{item.code} {item.title}</option>
           ))}
