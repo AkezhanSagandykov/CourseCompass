@@ -111,6 +111,12 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 ALLOWED_EMAIL_DOMAIN = os.getenv("ALLOWED_EMAIL_DOMAIN", "kbtu.kz").lower()
 EMAIL_VERIFICATION_MAX_AGE = 60 * 60 * 48  # verification links work for 48 hours
 
+# Moderation. True: every review waits for a moderator. False: reviews are published at once,
+# except those the banned-word filter catches (reviews/data/banned_words.txt) — they always wait.
+REVIEWS_REQUIRE_APPROVAL = env_bool("REVIEWS_REQUIRE_APPROVAL", "True")
+# A review with this many open reports is hidden until a moderator looks at it
+REVIEW_REPORTS_TO_HIDE = int(os.getenv("REVIEW_REPORTS_TO_HIDE", "3"))
+
 EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
@@ -118,3 +124,7 @@ EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", "True")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "CourseCompass <no-reply@coursecompass.local>")
+# Seconds to wait for the mail server, so sign-up does not hang when it does not answer
+EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "10"))
+# A new confirmation link can be requested once per this many seconds
+VERIFICATION_RESEND_COOLDOWN = 60

@@ -18,6 +18,7 @@ export default function VerifyPage() {
       <h1>Email confirmation</h1>
       <p className={result.ok === false ? "error" : ""}>{result.message}</p>
       {result.ok && <Link className="button-primary" to="/login">Log in</Link>}
+      {result.ok === false && <Link className="button-secondary" to="/login">Go to log in</Link>}
     </div>
   );
 }

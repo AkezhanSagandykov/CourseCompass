@@ -1,0 +1,52 @@
+# Words that send a review to a moderator instead of publishing it (feature "Banned-word filter").
+# One word start per line: "пизд" also catches "пиздец". Letters only, case does not matter, ё = е.
+# A match never deletes anything: the moderator decides. Add Kazakh words here when the team agrees on them.
+
+# Russian swear words
+хуй
+хуе
+хуя
+пизд
+ебан
+ебат
+ебал
+ебло
+ебуч
+заеб
+наеб
+уеб
+выеб
+проеб
+отъеб
+долбоеб
+бля
+сука
+суки
+сучар
+мудак
+мудил
+пидор
+пидар
+гандон
+говн
+дерьм
+шлюх
+# Insults
+дебил
+идиот
+тупица
+мразь
+тварь
+урод
+# English
+fuck
+shit
+bitch
+asshole
+bastard
+cunt
+moron
+retard
+idiot
+whore
+slut

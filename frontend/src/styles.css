@@ -69,10 +69,12 @@ label { display: grid; gap: 0.35rem; font-weight: 500; }
 .hero p { color: var(--muted); margin: 0 0 1.25rem; }
 .search-input { font-size: 1.15rem; padding: 0.9rem 1rem; border-width: 2px; border-color: var(--ink); border-radius: var(--radius-large); }
 .toolbar { display: flex; gap: 0.75rem; flex-wrap: wrap; align-items: center; margin: 1rem 0 1.5rem; }
-.toolbar select { width: auto; max-width: 16rem; }
+.toolbar select { width: auto; max-width: 100%; }
 
 .results { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
 .results.is-loading { opacity: 0.55; }
+.show-more { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap; margin-top: 1.5rem; }
+.button-secondary:disabled { opacity: 0.6; cursor: wait; }
 .result {
   display: flex; justify-content: space-between; align-items: center; gap: 1rem;
   padding: 1rem 0.25rem; border-bottom: 1px solid var(--line); text-decoration: none;
@@ -158,3 +160,43 @@ label { display: grid; gap: 0.35rem; font-weight: 500; }
   background: linear-gradient(transparent 55%, var(--marker) 55%); padding: 0 0.1rem;
 }
 .review-date { color: var(--muted); font-size: 0.85rem; margin-left: auto; }
+
+/* Professors / Courses tabs on the search page */
+.tabs { display: inline-flex; gap: 0.25rem; padding: 0.25rem; margin-bottom: 0.85rem; background: var(--surface); border: 1px solid var(--line); border-radius: 999px; }
+.tab { border: none; background: none; border-radius: 999px; padding: 0.4rem 1rem; font-weight: 600; color: var(--muted); }
+.tab.selected { background: var(--ink); color: var(--surface); }
+a.badge { text-decoration: none; }
+a.badge:hover { text-decoration: underline; text-decoration-color: var(--ink); }
+
+/* Five criteria */
+.criteria-bars { grid-column: 1 / -1; padding-top: 1.25rem; border-top: 1px solid var(--line); }
+.criteria-fields { display: grid; gap: 0.9rem; padding: 1rem; background: var(--paper); border-radius: var(--radius-small); }
+.review-scores { list-style: none; padding: 0; margin: 0.6rem 0 0; display: flex; flex-wrap: wrap; gap: 0.35rem 1rem; color: var(--muted); font-size: 0.88rem; }
+.review-scores strong { color: var(--ink); font-variant-numeric: tabular-nums; }
+
+/* Semesters */
+.section-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.section-head h2 { margin: 0; }
+.section-head select { width: auto; max-width: 100%; }
+.badge-quiet { background: var(--paper); border: 1px solid var(--line); }
+
+/* Report a review */
+.review-actions { display: flex; gap: 1rem; align-items: center; flex-wrap: wrap; margin-top: 0.75rem; font-size: 0.9rem; }
+.review-action-note { color: var(--muted); }
+.report-form { display: grid; gap: 0.6rem; width: 100%; max-width: 32rem; padding: 0.85rem; background: var(--paper); border-radius: var(--radius-small); }
+.report-buttons { display: flex; gap: 1rem; align-items: center; }
+.report-buttons .button-primary { padding: 0.45rem 1rem; }
+
+/* Helpful votes and professor replies */
+.section-filters { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+.section-filters select { width: auto; max-width: 100%; }
+.helpful-button { border: 1.5px solid var(--line); background: var(--surface); border-radius: 999px; padding: 0.2rem 0.8rem; font-size: 0.88rem; color: var(--ink); }
+.helpful-button:hover { border-color: var(--ink); }
+.helpful-button.voted { background: var(--marker-soft); border-color: var(--ink); font-weight: 600; }
+.helpful-button:disabled { opacity: 0.6; cursor: wait; }
+.review-reply { margin: 0.85rem 0 0; padding: 0.75rem 1rem; border-left: 3px solid var(--marker); background: var(--paper); border-radius: 0 var(--radius-small) var(--radius-small) 0; }
+.review-reply p { margin: 0; max-width: 70ch; }
+.review-reply .review-reply-head { font-size: 0.85rem; color: var(--muted); margin-bottom: 0.3rem; }
+
+/* Send the confirmation link again */
+.resend { display: grid; gap: 0.5rem; justify-items: start; }

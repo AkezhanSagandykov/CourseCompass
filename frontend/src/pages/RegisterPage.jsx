@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api.js";
+import ResendLink from "../components/ResendLink.jsx";
 import { KBTU_DOMAIN, isKbtuEmail, normalizeEmail } from "../email.js";
 
 export default function RegisterPage() {
@@ -7,10 +8,12 @@ export default function RegisterPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [done, setDone] = useState("");
+  const [notConfirmed, setNotConfirmed] = useState(false);
 
   async function handleSubmit(event) {
     event.preventDefault();
     setError("");
+    setNotConfirmed(false);
     if (!isKbtuEmail(email)) {
       setError(`Use your @${KBTU_DOMAIN} email to sign up.`);
       return;
@@ -20,6 +23,7 @@ export default function RegisterPage() {
       setDone(data.detail);
     } catch (apiError) {
       setError(apiError.message);
+      setNotConfirmed(apiError.data?.code === "email_not_confirmed");
     }
   }
 
@@ -28,6 +32,8 @@ export default function RegisterPage() {
       <div className="auth-form">
         <h1>Almost there</h1>
         <p>{done}</p>
+        <p className="form-note">No email after a few minutes? Check the Junk folder, or:</p>
+        <ResendLink email={normalizeEmail(email)} />
       </div>
     );
   }
@@ -45,6 +51,7 @@ export default function RegisterPage() {
         <input type="password" autoComplete="new-password" minLength={8} value={password} onChange={(e) => setPassword(e.target.value)} required />
       </label>
       {error && <p className="error" role="alert">{error}</p>}
+      {notConfirmed && <ResendLink email={normalizeEmail(email)} />}
       <button type="submit" className="button-primary">Create account</button>
     </form>
   );

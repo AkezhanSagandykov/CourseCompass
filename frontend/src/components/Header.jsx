@@ -17,7 +17,7 @@ export default function Header() {
         Course<span>Compass</span>
       </Link>
       <nav className="nav">
-        <NavLink to="/" end>Find a professor</NavLink>
+        <NavLink to="/" end>Search</NavLink>
         {user?.is_staff && <a href={ADMIN_URL}>Moderate reviews</a>}
         {user ? (
           <>

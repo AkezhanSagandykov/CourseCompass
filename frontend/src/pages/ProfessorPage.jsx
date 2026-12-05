@@ -4,24 +4,28 @@ import { api } from "../api.js";
 import { useAuth } from "../auth.jsx";
 import RatingSummary from "../components/RatingSummary.jsx";
 import ReviewForm from "../components/ReviewForm.jsx";
-import ReviewList from "../components/ReviewList.jsx";
+import ReviewSection from "../components/ReviewSection.jsx";
+import { useSemesters } from "../semesters.js";
 
 export default function ProfessorPage() {
   const { id } = useParams();
   const { user } = useAuth();
+  const semesters = useSemesters();
   const [professor, setProfessor] = useState(null);
-  const [reviews, setReviews] = useState([]);
   const [error, setError] = useState("");
   const [savedMessage, setSavedMessage] = useState("");
+  const [version, setVersion] = useState(0); // goes up when a new review is published, to reload scores and reviews
 
   useEffect(() => {
-    Promise.all([api(`/professors/${id}/`), api(`/professors/${id}/reviews/`)])
-      .then(([professorData, reviewData]) => {
-        setProfessor(professorData);
-        setReviews(reviewData.results);
-      })
+    api(`/professors/${id}/`)
+      .then(setProfessor)
       .catch((apiError) => setError(apiError.status === 404 ? "This professor is not in the list." : apiError.message));
-  }, [id]);
+  }, [id, version]);
+
+  function handleSaved(review) {
+    setSavedMessage(review.detail);
+    if (review.status === "approved") setVersion((current) => current + 1);
+  }
 
   if (error) return <p className="error" role="alert">{error}</p>;
   if (!professor) return <p className="notice">Loading…</p>;
@@ -29,24 +33,22 @@ export default function ProfessorPage() {
   return (
     <article className="detail">
       <header className="detail-head">
-        <p className="detail-code">{professor.faculty}</p>
+        <p className="detail-code">{professor.faculty_name}</p>
         <h1>{professor.full_name}</h1>
       </header>
 
-      <RatingSummary professor={professor} />
+      <RatingSummary
+        item={professor}
+        emptyText="No approved reviews yet. If you studied with this professor, yours can be the first."
+      />
 
-      {reviews.length > 0 && (
-        <section className="detail-reviews">
-          <h2>What students say</h2>
-          <ReviewList reviews={reviews} />
-        </section>
-      )}
+      <ReviewSection endpoint={`/professors/${id}/reviews/`} show="course" semesters={semesters} version={version} />
 
       <section className="detail-form">
         {savedMessage ? (
           <p className="success">{savedMessage}</p>
         ) : user ? (
-          <ReviewForm professorId={id} onSaved={setSavedMessage} />
+          <ReviewForm professorId={id} semesters={semesters} onSaved={handleSaved} />
         ) : (
           <p className="notice">
             <Link to="/login">Log in</Link> with your KBTU email to rate this professor.
