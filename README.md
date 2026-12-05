@@ -44,7 +44,7 @@ npm run dev                   # http://localhost:5173
 |---|---|---|---|
 | POST | `/api/auth/register/` | anyone | Sign up with an `@kbtu.kz` email (`email`, `password`); sends a verification link |
 | GET | `/api/auth/verify/?token=` | anyone | Confirms the email and activates the account |
-| POST | `/api/auth/login/` | anyone | Returns `token`; send it as `Authorization: Token <token>` |
+| POST | `/api/auth/login/` | anyone | Log in with an `@kbtu.kz` email; returns `token`, send it as `Authorization: Token <token>` |
 | POST | `/api/auth/logout/` | logged in | Deletes the token |
 | GET | `/api/auth/me/` | logged in | Current user (`id`, `email`, `is_staff`) |
 | GET | `/api/professors/?search=&faculty=&ordering=` | anyone | List / search professors with average rating; `ordering` = `name` (default), `rating` or `reviews` |
@@ -63,5 +63,6 @@ Reviews appear on the site only after an admin approves them in `/admin/` → Re
 ## Data model
 
 Four tables: `users`, `professors`, `courses`, `reviews` — see `docs/CourseCompass_ER_diagram.png`.
-Only `@kbtu.kz` emails can register; one review per user per professor per course.
+Only `@kbtu.kz` emails can register and log in. The rule is checked in three places: the React forms, the API (register and login) and the `User` model itself, so even `createsuperuser` and the admin refuse other domains. Look-alike domains such as `kbtu.kz.com` or `mail.kbtu.kz` are refused too.
+One review per user per professor per course.
 The database itself also rejects ratings outside 1–5 and duplicate reviews (`CHECK` and `UNIQUE` constraints).
