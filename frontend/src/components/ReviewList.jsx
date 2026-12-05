@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { CRITERIA } from "../criteria.js";
+import ReportButton from "./ReportButton.jsx";
 
 function formatDate(isoString) {
   return new Date(isoString).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
@@ -32,6 +33,9 @@ export default function ReviewList({ reviews, show = "course" }) {
             </ul>
           )}
           {review.comment && <p className="review-comment">{review.comment}</p>}
+          <div className="review-actions">
+            <ReportButton review={review} />
+          </div>
         </li>
       ))}
     </ul>

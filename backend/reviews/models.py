@@ -58,6 +58,8 @@ class Review(models.Model):
     comment = models.TextField(max_length=500, blank=True)
     # Every review starts as pending and appears on the site only after an admin approves it
     status = models.CharField(max_length=10, choices=Status.choices, default=Status.PENDING)
+    # True when reports took the review off the site; a moderator then keeps or removes it
+    hidden_by_reports = models.BooleanField(default=False)
     created_at = models.DateTimeField(auto_now_add=True)
 
     class Meta:
@@ -79,3 +81,30 @@ class Review(models.Model):
 
     def __str__(self):
         return f"{self.rating}/5 for {self.professor} ({self.course.code}, {self.status})"
+
+
+class Report(models.Model):
+    """A student flags a published review; moderators see open reports in the admin (Reports)."""
+
+    class Reason(models.TextChoices):
+        OFFENSIVE = "offensive", "Offensive or rude language"
+        PERSONAL = "personal", "Personal attack, not about the teaching"
+        FALSE = "false", "False or misleading"
+        SPAM = "spam", "Spam or off-topic"
+        OTHER = "other", "Other"
+
+    review = models.ForeignKey(Review, on_delete=models.CASCADE, related_name="reports")
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name="reports")
+    reason = models.CharField(max_length=20, choices=Reason.choices)
+    comment = models.TextField(max_length=300, blank=True)
+    resolved = models.BooleanField(default=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        ordering = ["-created_at"]
+        constraints = [
+            models.UniqueConstraint(fields=["review", "user"], name="one_report_per_user_and_review"),
+        ]
+
+    def __str__(self):
+        return f"Report on review #{self.review_id}: {self.get_reason_display()}"

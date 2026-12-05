@@ -2,7 +2,7 @@ from django.db.models import Avg, Count
 from rest_framework import serializers
 
 from .criteria import CRITERIA_FIELDS
-from .models import Course, Professor, Review
+from .models import Course, Professor, Report, Review
 from .semesters import recent_semesters
 from .schools import school_name
 
@@ -127,10 +127,27 @@ class ReviewSerializer(serializers.ModelSerializer):
     course = CourseSerializer()
     professor = ProfessorShortSerializer()
     criteria = serializers.SerializerMethodField()
+    # Only about the person asking: never reveals who wrote a review to anyone else
+    is_mine = serializers.SerializerMethodField()
+    reported_by_me = serializers.SerializerMethodField()
 
     class Meta:
         model = Review
-        fields = ["id", "professor", "course", "semester", "rating", "criteria", "comment", "created_at"]
+        fields = [
+            "id", "professor", "course", "semester", "rating", "criteria", "comment", "created_at",
+            "is_mine", "reported_by_me",
+        ]
+
+    def current_user(self):
+        request = self.context.get("request")
+        return request.user if request and request.user.is_authenticated else None
+
+    def get_is_mine(self, obj):
+        user = self.current_user()
+        return bool(user and obj.user_id == user.id)
+
+    def get_reported_by_me(self, obj):
+        return bool(getattr(obj, "reported_by_me", False))
 
     def get_criteria(self, obj):
         """{"clarity": 4, ...}, or null for a review written before the five criteria existed."""
@@ -167,3 +184,9 @@ class ReviewCreateSerializer(serializers.ModelSerializer):
 
 def already_reviewed_message(semester):
     return f"You have already reviewed this professor for this course in {semester}."
+
+
+class ReportCreateSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Report
+        fields = ["reason", "comment"]

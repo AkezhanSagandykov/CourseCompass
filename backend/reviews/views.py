@@ -1,18 +1,21 @@
 from django.db import IntegrityError
-from django.db.models import Avg, Count, F, Q
+from django.db.models import Avg, Count, Exists, F, OuterRef, Q
+from django.shortcuts import get_object_or_404
 from rest_framework import generics, permissions, status, viewsets
 from rest_framework.decorators import action
 from rest_framework.exceptions import ValidationError
 from rest_framework.pagination import PageNumberPagination
 from rest_framework.response import Response
 
-from .models import Course, Professor, Review
+from .models import Course, Professor, Report, Review
+from .moderation import report_review
 from .schools import school_name, school_order
 from .serializers import (
     CourseDetailSerializer,
     CourseListSerializer,
     ProfessorDetailSerializer,
     ProfessorSerializer,
+    ReportCreateSerializer,
     ReviewCreateSerializer,
     ReviewSerializer,
     already_reviewed_message,
@@ -51,6 +54,10 @@ def approved_reviews(reviews, request):
     queryset = reviews.filter(status=Review.Status.APPROVED).select_related("course", "professor")
     if semester := request.query_params.get("semester", "").strip():
         queryset = queryset.filter(semester=semester)
+    if request.user.is_authenticated:
+        queryset = queryset.annotate(
+            reported_by_me=Exists(Report.objects.filter(review=OuterRef("pk"), user=request.user))
+        )
     return queryset
 
 
@@ -77,7 +84,7 @@ class ProfessorViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True)
     def reviews(self, request, pk=None):
         page = self.paginate_queryset(approved_reviews(self.get_object().reviews, request))
-        return self.get_paginated_response(ReviewSerializer(page, many=True).data)
+        return self.get_paginated_response(ReviewSerializer(page, many=True, context={"request": request}).data)
 
     @action(detail=False, pagination_class=None)
     def faculties(self, request):
@@ -109,7 +116,7 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
     @action(detail=True, pagination_class=PageNumberPagination)
     def reviews(self, request, pk=None):
         page = self.paginate_queryset(approved_reviews(self.get_object().reviews, request))
-        return self.get_paginated_response(ReviewSerializer(page, many=True).data)
+        return self.get_paginated_response(ReviewSerializer(page, many=True, context={"request": request}).data)
 
 
 class ReviewCreateView(generics.CreateAPIView):
@@ -137,3 +144,24 @@ class SemesterListView(generics.GenericAPIView):
 
     def get(self, request):
         return Response(recent_semesters())
+
+
+class ReviewReportView(generics.CreateAPIView):
+    """POST /api/reviews/<id>/report/ — flag a published review for the moderators ({"reason", "comment"})."""
+
+    serializer_class = ReportCreateSerializer
+    permission_classes = [permissions.IsAuthenticated]
+
+    def create(self, request, *args, **kwargs):
+        review = get_object_or_404(Review, pk=kwargs["pk"], status=Review.Status.APPROVED)
+        if review.user_id == request.user.id:
+            raise ValidationError({"non_field_errors": ["You cannot report your own review."]})
+        if review.reports.filter(user=request.user).exists():
+            raise ValidationError({"non_field_errors": ["You have already reported this review."]})
+        serializer = self.get_serializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        try:
+            report_review(review, request.user, **serializer.validated_data)
+        except IntegrityError:  # two identical requests at the same moment
+            raise ValidationError({"non_field_errors": ["You have already reported this review."]})
+        return Response({"detail": "Thanks. A moderator will check this review."}, status=status.HTTP_201_CREATED)

@@ -5,11 +5,11 @@ from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from datetime import date
 
-from django.test import SimpleTestCase, TestCase
+from django.test import SimpleTestCase, TestCase, override_settings
 from rest_framework.test import APITestCase
 
-from .admin import ReviewAdmin
-from .models import Course, Professor, Review
+from .admin import ReportAdmin, ReviewAdmin
+from .models import Course, Professor, Report, Review
 from .schools import load_schools, school_name
 from .semesters import recent_semesters, semester_sort_key
 
@@ -363,3 +363,98 @@ class SemesterTests(APITestCase):
         self.assertEqual(courses[0]["review_count"], 1)
         # A detail page still opens with a semester that has no reviews
         self.assertEqual(self.client.get(f"/api/professors/{self.other_professor.id}/reviews/", {"semester": self.this}).status_code, 200)
+
+
+
+@override_settings(REVIEW_REPORTS_TO_HIDE=2)
+class ReportTests(APITestCase):
+    def setUp(self):
+        self.professor = Professor.objects.create(full_name="Test Professor", faculty="SITE")
+        self.course = Course.objects.create(code="CSCI2208", title="Software Engineering")
+        self.author, self.reader, self.other_reader = [
+            User.objects.create_user(email=f"r{n}@kbtu.kz", password="Str0ng-pass-123", is_active=True) for n in range(3)
+        ]
+        self.review = Review.objects.create(
+            user=self.author, professor=self.professor, course=self.course, rating=1,
+            comment="Rude words here", status=Review.Status.APPROVED,
+        )
+        self.url = f"/api/reviews/{self.review.id}/report/"
+
+    def report(self, user, reason="offensive", **extra):
+        self.client.force_authenticate(user)
+        return self.client.post(self.url, {"reason": reason, **extra}, format="json")
+
+    def test_login_is_required(self):
+        self.assertEqual(self.client.post(self.url, {"reason": "spam"}, format="json").status_code, 401)
+
+    def test_report_is_saved_once_per_student(self):
+        response = self.report(self.reader, comment="Insults the teacher")
+        self.assertEqual(response.status_code, 201)
+        report = Report.objects.get()
+        self.assertEqual((report.user, report.reason, report.resolved), (self.reader, "offensive", False))
+        self.assertEqual(self.report(self.reader).status_code, 400)
+        self.assertEqual(Report.objects.count(), 1)
+
+    def test_reason_must_be_from_the_list_and_comment_is_short(self):
+        self.assertEqual(self.report(self.reader, reason="boring").status_code, 400)
+        self.assertEqual(self.report(self.reader, comment="a" * 301).status_code, 400)
+
+    def test_author_cannot_report_own_review(self):
+        self.assertEqual(self.report(self.author).status_code, 400)
+
+    def test_only_published_reviews_can_be_reported(self):
+        Review.objects.update(status=Review.Status.PENDING)
+        self.assertEqual(self.report(self.reader).status_code, 404)
+
+    def test_enough_reports_hide_the_review_until_a_moderator_decides(self):
+        self.report(self.reader)
+        self.review.refresh_from_db()
+        self.assertEqual(self.review.status, Review.Status.APPROVED)  # one report: still visible
+        self.report(self.other_reader)
+        self.review.refresh_from_db()
+        self.assertEqual(self.review.status, Review.Status.PENDING)
+        self.assertTrue(self.review.hidden_by_reports)
+        self.assertEqual(self.client.get(f"/api/professors/{self.professor.id}/reviews/").data["count"], 0)
+
+    def test_reader_sees_what_they_reported_and_which_review_is_theirs(self):
+        self.report(self.reader)
+        url = f"/api/professors/{self.professor.id}/reviews/"
+        self.client.force_authenticate(self.reader)
+        review = self.client.get(url).data["results"][0]
+        self.assertEqual((review["reported_by_me"], review["is_mine"]), (True, False))
+        self.client.force_authenticate(self.author)
+        review = self.client.get(url).data["results"][0]
+        self.assertEqual((review["reported_by_me"], review["is_mine"]), (False, True))
+        self.client.force_authenticate(None)
+        review = self.client.get(url).data["results"][0]
+        self.assertEqual((review["reported_by_me"], review["is_mine"]), (False, False))
+
+    def admin_action(self, admin_class, model, action):
+        admin = admin_class(model, AdminSite())
+        admin.message_user = lambda *args, **kwargs: None
+        getattr(admin, action)(request=None, queryset=model.objects.all())
+
+    def test_moderator_keeps_a_hidden_review(self):
+        self.report(self.reader)
+        self.report(self.other_reader)
+        self.admin_action(ReportAdmin, Report, "keep")
+        self.review.refresh_from_db()
+        self.assertEqual((self.review.status, self.review.hidden_by_reports), (Review.Status.APPROVED, False))
+        self.assertFalse(Report.objects.filter(resolved=False).exists())
+
+    def test_moderator_removes_a_reported_review(self):
+        self.report(self.reader)
+        self.admin_action(ReportAdmin, Report, "remove")
+        self.review.refresh_from_db()
+        self.assertEqual(self.review.status, Review.Status.REJECTED)
+        self.assertFalse(Report.objects.filter(resolved=False).exists())
+
+    def test_review_admin_actions_close_reports_even_on_a_filtered_list(self):
+        self.report(self.reader)
+        self.report(self.other_reader)  # hidden: status is pending now
+        admin = ReviewAdmin(Review, AdminSite())
+        admin.message_user = lambda *args, **kwargs: None
+        admin.approve(request=None, queryset=Review.objects.filter(status=Review.Status.PENDING))
+        self.review.refresh_from_db()
+        self.assertEqual(self.review.status, Review.Status.APPROVED)
+        self.assertFalse(Report.objects.filter(resolved=False).exists())

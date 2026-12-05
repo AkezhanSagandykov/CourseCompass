@@ -111,6 +111,9 @@ FRONTEND_URL = os.getenv("FRONTEND_URL", "http://localhost:5173")
 ALLOWED_EMAIL_DOMAIN = os.getenv("ALLOWED_EMAIL_DOMAIN", "kbtu.kz").lower()
 EMAIL_VERIFICATION_MAX_AGE = 60 * 60 * 48  # verification links work for 48 hours
 
+# Moderation: a review with this many open reports is hidden until a moderator looks at it
+REVIEW_REPORTS_TO_HIDE = int(os.getenv("REVIEW_REPORTS_TO_HIDE", "3"))
+
 EMAIL_BACKEND = os.getenv("EMAIL_BACKEND", "django.core.mail.backends.console.EmailBackend")
 EMAIL_HOST = os.getenv("EMAIL_HOST", "")
 EMAIL_PORT = int(os.getenv("EMAIL_PORT", "587"))
