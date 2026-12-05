@@ -6,6 +6,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.response import Response
 
 from .models import Course, Professor, Review
+from .schools import school_name, school_order
 from .serializers import (
     CourseSerializer,
     ProfessorDetailSerializer,
@@ -54,8 +55,10 @@ class ProfessorViewSet(viewsets.ReadOnlyModelViewSet):
 
     @action(detail=False, pagination_class=None)
     def faculties(self, request):
-        codes = Professor.objects.order_by("faculty").values_list("faculty", flat=True).distinct()
-        return Response(list(codes))
+        """Schools that have professors, in the order the KBTU site lists them: [{"code", "name"}]."""
+        codes = Professor.objects.order_by().values_list("faculty", flat=True).distinct()
+        codes = sorted(codes, key=lambda code: (school_order(code), code))
+        return Response([{"code": code, "name": school_name(code)} for code in codes])
 
 
 class CourseListView(generics.ListAPIView):

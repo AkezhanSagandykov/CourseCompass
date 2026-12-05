@@ -18,24 +18,32 @@ export default function SearchPage() {
   const [ordering, setOrdering] = useState("name");
   const [faculties, setFaculties] = useState([]);
   const [professors, setProfessors] = useState([]);
+  const [total, setTotal] = useState(0);
+  const [page, setPage] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState("");
 
   useEffect(() => {
     api("/professors/faculties/").then(setFaculties).catch(() => setFaculties([]));
   }, []);
 
-  // Search waits 300 ms after the last keystroke, so we do not call the API on every letter
-  useEffect(() => {
-    const params = new URLSearchParams({ ordering });
+  function searchParams(pageNumber) {
+    const params = new URLSearchParams({ ordering, page: pageNumber });
     if (query.trim()) params.set("search", query.trim());
     if (faculty) params.set("faculty", faculty);
+    return params;
+  }
 
+  // Search waits 300 ms after the last keystroke, so we do not call the API on every letter
+  useEffect(() => {
     setLoading(true);
     const timer = setTimeout(() => {
-      api(`/professors/?${params}`)
+      api(`/professors/?${searchParams(1)}`)
         .then((data) => {
           setProfessors(data.results);
+          setTotal(data.count);
+          setPage(1);
           setError("");
         })
         .catch((apiError) => setError(apiError.message))
@@ -43,6 +51,19 @@ export default function SearchPage() {
     }, 300);
     return () => clearTimeout(timer);
   }, [query, faculty, ordering]);
+
+  // The API returns 20 professors per page; "Show more" adds the next page to the list
+  function showMore() {
+    setLoadingMore(true);
+    api(`/professors/?${searchParams(page + 1)}`)
+      .then((data) => {
+        setProfessors((current) => [...current, ...data.results]);
+        setTotal(data.count);
+        setPage(page + 1);
+      })
+      .catch((apiError) => setError(apiError.message))
+      .finally(() => setLoadingMore(false));
+  }
 
   return (
     <>
@@ -60,10 +81,10 @@ export default function SearchPage() {
       </section>
 
       <div className="toolbar">
-        <select value={faculty} onChange={(event) => setFaculty(event.target.value)} aria-label="Faculty">
-          <option value="">All faculties</option>
-          {faculties.map((code) => (
-            <option key={code} value={code}>{code}</option>
+        <select value={faculty} onChange={(event) => setFaculty(event.target.value)} aria-label="School">
+          <option value="">All schools</option>
+          {faculties.map((school) => (
+            <option key={school.code} value={school.code}>{school.name}</option>
           ))}
         </select>
         <select value={ordering} onChange={(event) => setOrdering(event.target.value)} aria-label="Sort by">
@@ -84,13 +105,22 @@ export default function SearchPage() {
             <Link to={`/professors/${professor.id}`} className="result">
               <span className="result-main">
                 <span className="result-title">{professor.full_name}</span>
-                <span className="result-meta">{professor.faculty}</span>
+                <span className="result-meta" title={professor.faculty_name}>{professor.faculty}</span>
               </span>
               <ScoreCell score={professor.average_rating} count={professor.review_count} />
             </Link>
           </li>
         ))}
       </ul>
+
+      {!loading && professors.length > 0 && professors.length < total && (
+        <div className="show-more">
+          <button type="button" className="button-secondary" onClick={showMore} disabled={loadingMore}>
+            {loadingMore ? "Loading…" : "Show more"}
+          </button>
+          <span className="notice">Showing {professors.length} of {total}</span>
+        </div>
+      )}
     </>
   );
 }

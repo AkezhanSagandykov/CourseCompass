@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from .models import Course, Professor, Review
+from .schools import school_name
 
 
 def rounded(value):
@@ -12,13 +13,17 @@ class ProfessorSerializer(serializers.ModelSerializer):
 
     average_rating = serializers.SerializerMethodField()
     review_count = serializers.IntegerField(read_only=True)
+    faculty_name = serializers.SerializerMethodField()
 
     class Meta:
         model = Professor
-        fields = ["id", "full_name", "faculty", "average_rating", "review_count"]
+        fields = ["id", "full_name", "faculty", "faculty_name", "average_rating", "review_count"]
 
     def get_average_rating(self, obj):
         return rounded(getattr(obj, "average_rating", None))
+
+    def get_faculty_name(self, obj):
+        return school_name(obj.faculty)
 
 
 class ProfessorDetailSerializer(ProfessorSerializer):

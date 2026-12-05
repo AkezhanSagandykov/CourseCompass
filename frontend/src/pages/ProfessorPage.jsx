@@ -29,7 +29,7 @@ export default function ProfessorPage() {
   return (
     <article className="detail">
       <header className="detail-head">
-        <p className="detail-code">{professor.faculty}</p>
+        <p className="detail-code">{professor.faculty_name}</p>
         <h1>{professor.full_name}</h1>
       </header>
 

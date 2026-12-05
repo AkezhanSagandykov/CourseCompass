@@ -1,9 +1,14 @@
+from io import StringIO
+
 from django.contrib.admin.sites import AdminSite
 from django.contrib.auth import get_user_model
+from django.core.management import call_command
+from django.test import SimpleTestCase, TestCase
 from rest_framework.test import APITestCase
 
 from .admin import ReviewAdmin
 from .models import Course, Professor, Review
+from .schools import load_schools, school_name
 
 User = get_user_model()
 
@@ -76,7 +81,21 @@ class ReviewApiTests(APITestCase):
     def test_search_and_faculty_filter(self):
         self.assertEqual(self.client.get("/api/professors/", {"search": "test"}).data["count"], 1)
         self.assertEqual(self.client.get("/api/professors/", {"faculty": "bs"}).data["count"], 1)
-        self.assertEqual(self.client.get("/api/professors/faculties/").data, ["BS", "SITE"])
+        # Schools come in the order the KBTU site lists them, with their full names
+        self.assertEqual(
+            self.client.get("/api/professors/faculties/").data,
+            [
+                {"code": "SITE", "name": "School of Information Technology and Engineering"},
+                {"code": "BS", "name": "Business School"},
+            ],
+        )
+
+    def test_professor_has_school_name(self):
+        item = self.client.get("/api/professors/", {"faculty": "SITE"}).data["results"][0]
+        self.assertEqual(item["faculty"], "SITE")
+        self.assertEqual(item["faculty_name"], "School of Information Technology and Engineering")
+        detail = self.client.get(f"/api/professors/{self.other_professor.id}/").data
+        self.assertEqual(detail["faculty_name"], "Business School")
 
     def test_courses_list(self):
         response = self.client.get("/api/courses/")
@@ -88,3 +107,63 @@ class ReviewApiTests(APITestCase):
         admin.message_user = lambda *args, **kwargs: None
         admin.approve(request=None, queryset=Review.objects.all())
         self.assertEqual(Review.objects.get().status, Review.Status.APPROVED)
+
+
+class SchoolDataTests(SimpleTestCase):
+    """The staff file copied from kbtu.edu.kz must stay clean when someone edits it by hand."""
+
+    def test_eleven_schools_with_unique_codes(self):
+        codes = [school["code"] for school in load_schools()]
+        self.assertEqual(len(codes), 11)
+        self.assertEqual(len(set(codes)), 11)
+        for school in load_schools():
+            self.assertTrue(school["name"] and school["name_ru"] and school["source"].startswith("https://kbtu.edu.kz/"))
+            self.assertTrue(school["professors"], f"{school['code']} has no professors")
+
+    def test_every_professor_is_listed_once(self):
+        names = [name for school in load_schools() for name in school["professors"]]
+        self.assertEqual(len(names), len(set(names)))
+        for name in names:
+            self.assertEqual(name, " ".join(name.split()), f"extra spaces in {name!r}")
+            self.assertLessEqual(len(name), Professor._meta.get_field("full_name").max_length)
+
+    def test_unknown_code_falls_back_to_the_code(self):
+        self.assertEqual(school_name("SITE"), "School of Information Technology and Engineering")
+        self.assertEqual(school_name("XYZ"), "XYZ")
+
+
+class SeedDemoTests(TestCase):
+    def seed(self):
+        call_command("seed_demo", stdout=StringIO())
+
+    def test_loads_real_staff_and_no_reviews(self):
+        self.seed()
+        expected = sum(len(school["professors"]) for school in load_schools())
+        self.assertEqual(Professor.objects.count(), expected)
+        self.assertEqual(Professor.objects.values("faculty").distinct().count(), 11)
+        self.assertTrue(Professor.objects.filter(full_name="Шамои Пакизар Сулгадиновна", faculty="SITE").exists())
+        # Ratings of real people must come from real students, so the command writes no reviews
+        self.assertEqual(Review.objects.count(), 0)
+        self.assertTrue(User.objects.filter(email="moderator@kbtu.kz", is_staff=True).exists())
+
+    def test_running_twice_changes_nothing(self):
+        self.seed()
+        count = Professor.objects.count()
+        self.seed()
+        self.assertEqual(Professor.objects.count(), count)
+
+    def test_removes_old_fictional_professors_and_their_reviews(self):
+        fake = Professor.objects.create(full_name="Daniyar Akhmetov", faculty="SITE")
+        fake_female = Professor.objects.create(full_name="Aigerim Bekova", faculty="BS")
+        course = Course.objects.create(code="INFT3108", title="IT Project Management")
+        student = User.objects.create_user(email="student9@kbtu.kz", password="Str0ng-pass-123", is_active=True)
+        Review.objects.create(user=student, professor=fake, course=course, rating=5)
+        Review.objects.create(user=student, professor=fake_female, course=course, rating=2)
+        self.seed()
+        self.assertFalse(Professor.objects.filter(pk__in=[fake.pk, fake_female.pk]).exists())
+        self.assertEqual(Review.objects.count(), 0)
+
+    def test_keeps_professors_added_by_hand(self):
+        kept = Professor.objects.create(full_name="Added In Admin", faculty="SITE")
+        self.seed()
+        self.assertTrue(Professor.objects.filter(pk=kept.pk).exists())

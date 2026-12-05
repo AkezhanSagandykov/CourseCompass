@@ -25,7 +25,7 @@ python manage.py runserver
 - API: http://127.0.0.1:8000/api/
 - Admin (add professors, moderate reviews): http://127.0.0.1:8000/admin/
 - Tests: `python manage.py test`
-- Optional demo data: `python manage.py seed_demo` (30 fictional professors, 11 courses, sample reviews, and demo accounts; it prints the logins)
+- Load the data: `python manage.py seed_demo` — 11 KBTU schools and 205 teachers from [kbtu.edu.kz/ru/shkoly](https://kbtu.edu.kz/ru/shkoly), 11 courses and demo accounts (it prints the logins). It creates no reviews: ratings of real teachers must come from real students. It also removes the fictional professors and sample reviews of earlier versions. Safe to run again.
 
 No Postgres installed? `docker compose up -d` in the project root starts one with the settings from `.env.example`.
 
@@ -34,7 +34,7 @@ No Postgres installed? `docker compose up -d` in the project root starts one wit
 ```bash
 cd frontend
 npm install
-cp .env.example .env          # VITE_API_URL=http://localhost:8000/api
+cp .env.example .env          # VITE_API_URL=http://127.0.0.1:8000/api
 npm run dev                   # http://localhost:5173
 ```
 
@@ -48,7 +48,7 @@ npm run dev                   # http://localhost:5173
 | POST | `/api/auth/logout/` | logged in | Deletes the token |
 | GET | `/api/auth/me/` | logged in | Current user (`id`, `email`, `is_staff`) |
 | GET | `/api/professors/?search=&faculty=&ordering=` | anyone | List / search professors with average rating; `ordering` = `name` (default), `rating` or `reviews` |
-| GET | `/api/professors/faculties/` | anyone | Faculty codes for the filter |
+| GET | `/api/professors/faculties/` | anyone | Schools for the filter: `[{"code": "SITE", "name": "School of Information Technology and Engineering"}, …]` |
 | GET | `/api/professors/<id>/` | anyone | One professor, with how many 1–5 ratings they got |
 | GET | `/api/professors/<id>/reviews/` | anyone | Approved reviews of a professor |
 | GET | `/api/courses/` | anyone | List of courses |
@@ -56,7 +56,7 @@ npm run dev                   # http://localhost:5173
 
 Reviews appear on the site only after an admin approves them in `/admin/` → Reviews (filter by *Pending*, select, then run *Approve selected reviews*).
 
-**Response fields.** Professor: `id`, `full_name`, `faculty`, `average_rating`, `review_count` (+ `rating_distribution` on the detail page). Course: `id`, `code`, `title`. Review: `id`, `course`, `rating`, `comment`, `created_at` — the author is never returned, reviews are anonymous. Averages count approved reviews only.
+**Response fields.** Professor: `id`, `full_name`, `faculty` (school code), `faculty_name`, `average_rating`, `review_count` (+ `rating_distribution` on the detail page). Course: `id`, `code`, `title`. Review: `id`, `course`, `rating`, `comment`, `created_at` — the author is never returned, reviews are anonymous. Averages count approved reviews only.
 
 **Email verification in development.** `.env.example` uses Django's console email backend: the verification link is printed in the backend terminal instead of being emailed (mock verification for the demo). For real emails, set `EMAIL_BACKEND` to SMTP and fill the `EMAIL_*` values.
 
@@ -65,4 +65,5 @@ Reviews appear on the site only after an admin approves them in `/admin/` → Re
 Four tables: `users`, `professors`, `courses`, `reviews` — see `docs/CourseCompass_ER_diagram.png`.
 Only `@kbtu.kz` emails can register and log in. The rule is checked in three places: the React forms, the API (register and login) and the `User` model itself, so even `createsuperuser` and the admin refuse other domains. Look-alike domains such as `kbtu.kz.com` or `mail.kbtu.kz` are refused too.
 One review per user per professor per course.
+Schools and teachers live in `backend/reviews/data/kbtu_teaching_staff.json`, copied from the «Преподавательский состав» pages of each school on kbtu.edu.kz (collected 2026-12-05). Only people with a teaching title are included; a teacher listed by two schools is kept in the first one. To update the list, edit the file and run `seed_demo` again.
 The database itself also rejects ratings outside 1–5 and duplicate reviews (`CHECK` and `UNIQUE` constraints).
