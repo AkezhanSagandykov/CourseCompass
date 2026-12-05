@@ -1,6 +1,9 @@
 # CourseCompass
 
 Professor rating site for KBTU students — PjM 101, Group 5.
+**Live site:** https://coursecompass-nedn.onrender.com · admin: https://coursecompass-nedn.onrender.com/admin/
+
+Free hosting (Render + Neon, see [DEPLOY.md](DEPLOY.md)): after 15 minutes without visitors the first page takes about a minute to load.
 
 **Stack:** React (Vite) · Django REST Framework · PostgreSQL
 
