@@ -4,7 +4,7 @@ services:
     name: coursecompass
     runtime: python
     plan: free
-    region: frankfurt            # closest to Almaty; create the Neon database in Frankfurt too
+    region: ohio            # same region as the Neon database (us-east-2)
     branch: main
     buildCommand: ./build.sh
     startCommand: cd backend && gunicorn config.wsgi:application --bind 0.0.0.0:$PORT --workers 2 --timeout 60
