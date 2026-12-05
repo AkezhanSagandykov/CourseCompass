@@ -1,6 +1,8 @@
 from django.contrib.auth.models import AbstractUser, BaseUserManager
 from django.db import models
 
+from .validators import validate_kbtu_email
+
 
 class UserManager(BaseUserManager):
     """Users log in with their email instead of a username."""
@@ -11,6 +13,8 @@ class UserManager(BaseUserManager):
         if not email:
             raise ValueError("Email is required")
         email = self.normalize_email(email).lower()
+        # Every account, superusers included, must use a KBTU address
+        validate_kbtu_email(email)
         user = self.model(email=email, **extra_fields)
         user.set_password(password)
         user.save(using=self._db)
@@ -32,7 +36,7 @@ class User(AbstractUser):
     """A KBTU student. The account stays inactive until the email is verified."""
 
     username = None
-    email = models.EmailField(unique=True)
+    email = models.EmailField(unique=True, validators=[validate_kbtu_email])
 
     USERNAME_FIELD = "email"
     REQUIRED_FIELDS = []

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { api } from "../api.js";
+import { KBTU_DOMAIN, isKbtuEmail, normalizeEmail } from "../email.js";
 
 export default function RegisterPage() {
   const [email, setEmail] = useState("");
@@ -9,8 +10,13 @@ export default function RegisterPage() {
 
   async function handleSubmit(event) {
     event.preventDefault();
+    setError("");
+    if (!isKbtuEmail(email)) {
+      setError(`Use your @${KBTU_DOMAIN} email to sign up.`);
+      return;
+    }
     try {
-      const data = await api("/auth/register/", { method: "POST", body: { email, password } });
+      const data = await api("/auth/register/", { method: "POST", body: { email: normalizeEmail(email), password } });
       setDone(data.detail);
     } catch (apiError) {
       setError(apiError.message);
@@ -29,10 +35,10 @@ export default function RegisterPage() {
   return (
     <form className="auth-form" onSubmit={handleSubmit}>
       <h1>Sign up</h1>
-      <p className="form-note">Only @kbtu.kz emails can join, so every review comes from a real student.</p>
+      <p className="form-note">Only @{KBTU_DOMAIN} emails can join, so every review comes from a real student.</p>
       <label>
         KBTU email
-        <input type="email" autoComplete="email" placeholder="name_surname@kbtu.kz" value={email} onChange={(e) => setEmail(e.target.value)} required />
+        <input type="email" autoComplete="email" placeholder={`name_surname@${KBTU_DOMAIN}`} value={email} onChange={(e) => setEmail(e.target.value)} required />
       </label>
       <label>
         Password
