@@ -124,3 +124,7 @@ EMAIL_HOST_USER = os.getenv("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = os.getenv("EMAIL_HOST_PASSWORD", "")
 EMAIL_USE_TLS = env_bool("EMAIL_USE_TLS", "True")
 DEFAULT_FROM_EMAIL = os.getenv("DEFAULT_FROM_EMAIL", "CourseCompass <no-reply@coursecompass.local>")
+# Seconds to wait for the mail server, so sign-up does not hang when it does not answer
+EMAIL_TIMEOUT = int(os.getenv("EMAIL_TIMEOUT", "10"))
+# A new confirmation link can be requested once per this many seconds
+VERIFICATION_RESEND_COOLDOWN = 60

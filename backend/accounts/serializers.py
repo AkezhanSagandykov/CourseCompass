@@ -47,6 +47,16 @@ class LoginSerializer(serializers.Serializer):
         return email
 
 
+class ResendSerializer(serializers.Serializer):
+    email = serializers.EmailField()
+
+    def validate_email(self, value):
+        email = value.lower().strip()
+        if not is_kbtu_email(email):
+            raise serializers.ValidationError(kbtu_email_error("confirm an account"))
+        return email
+
+
 class UserSerializer(serializers.ModelSerializer):
     # {"id", "full_name"} when a moderator linked this account to a professor, so they can reply to reviews
     professor = serializers.SerializerMethodField()

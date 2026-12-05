@@ -61,6 +61,7 @@ npm run dev                   # http://localhost:5173
 |---|---|---|---|
 | POST | `/api/auth/register/` | anyone | Sign up with an `@kbtu.kz` email (`email`, `password`); sends a verification link |
 | GET | `/api/auth/verify/?token=` | anyone | Confirms the email and activates the account |
+| POST | `/api/auth/resend-verification/` | anyone | A new confirmation link for an unconfirmed account (`email`); once a minute; the same answer whether or not the account exists |
 | POST | `/api/auth/login/` | anyone | Log in with an `@kbtu.kz` email; returns `token`, send it as `Authorization: Token <token>` |
 | POST | `/api/auth/logout/` | logged in | Deletes the token |
 | GET | `/api/auth/me/` | logged in | Current user (`id`, `email`, `is_staff`, `professor` — set when the account belongs to a professor) |
@@ -82,7 +83,7 @@ npm run dev                   # http://localhost:5173
 
 **Response fields.** Professor: `id`, `full_name`, `faculty` (school code), `faculty_name`, `average_rating`, `review_count`. Course: `id`, `code`, `title`, `average_rating`, `review_count`. Review: `id`, `professor`, `course`, `semester`, `rating`, `criteria`, `comment`, `created_at`, `reply`, `helpful_count`, and for the person asking: `is_mine`, `reported_by_me`, `voted_helpful`. The author is never returned; reviews are anonymous. Averages count approved reviews only.
 
-**Email verification in development.** `.env.example` uses Django's console email backend: the verification link is printed in the backend terminal instead of being emailed (mock verification for the demo). For real emails, set `EMAIL_BACKEND` to SMTP and fill the `EMAIL_*` values.
+**Email verification in development.** `.env.example` uses Django's console email backend: the verification link is printed in the backend terminal instead of being emailed (mock verification for the demo). For real emails, set `EMAIL_BACKEND` to SMTP and fill the `EMAIL_*` values (`.env.example` has the Gmail and Brevo settings). If the mail server refuses or does not answer within `EMAIL_TIMEOUT` seconds, sign-up returns 503 and keeps no account, so the student can simply try again. An unconfirmed student can ask for a new link from the Log in and Sign up pages.
 
 ## Data model
 
