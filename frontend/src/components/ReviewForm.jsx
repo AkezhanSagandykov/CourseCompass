@@ -23,7 +23,21 @@ function ScoreField({ name, label, hint, value, onChange }) {
   );
 }
 
-export default function ReviewForm({ professorId, semesters, onSaved }) {
+// Courses of the professor's school go first, so the student does not scroll through all of KBTU
+function courseGroups(courses, school, schoolName) {
+  const own = courses.filter((item) => item.schools.includes(school));
+  if (own.length === 0 || own.length === courses.length) return [{ label: "", items: courses }];
+  return [
+    { label: `${schoolName} courses`, items: own },
+    { label: "Other KBTU courses", items: courses.filter((item) => !item.schools.includes(school)) },
+  ];
+}
+
+function CourseOption({ item }) {
+  return <option value={item.id}>{item.code} {item.title}</option>;
+}
+
+export default function ReviewForm({ professorId, school, schoolName, semesters, onSaved }) {
   const [courses, setCourses] = useState([]);
   const [course, setCourse] = useState("");
   const [semester, setSemester] = useState("");
@@ -87,9 +101,15 @@ export default function ReviewForm({ professorId, semesters, onSaved }) {
         Course you took with this professor
         <select value={course} onChange={(event) => setCourse(event.target.value)}>
           <option value="">Choose a course</option>
-          {courses.map((item) => (
-            <option key={item.id} value={item.id}>{item.code} {item.title}</option>
-          ))}
+          {courseGroups(courses, school, schoolName).map(({ label, items }) =>
+            label ? (
+              <optgroup key={label} label={label}>
+                {items.map((item) => <CourseOption key={item.id} item={item} />)}
+              </optgroup>
+            ) : (
+              items.map((item) => <CourseOption key={item.id} item={item} />)
+            ),
+          )}
         </select>
       </label>
 

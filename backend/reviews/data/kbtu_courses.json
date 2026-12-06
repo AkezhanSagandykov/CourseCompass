@@ -1,0 +1,2641 @@
+{
+  "about": "KBTU courses for the review form. Sources: the 2025-2026 working curricula of nine bachelor programs (English pages) and the SITE catalog of elective disciplines for 2026-2027. Internships, final attestation, competence exams and elective placeholders without a code are left out. A language course with several level codes is listed once under its first code range. 'schools' lists the schools whose programs include the course; history, languages, philosophy and physical education (HUM, LAN, PHE) also list the School of Social Sciences (SSS), so they come first in the review form of SSS teachers.",
+  "collected_on": "2026-12-06",
+  "sources": [
+    "6B06101 Information Systems (SITE)",
+    "6B04102 Economics (ISE)",
+    "6B04103 Accounting and Audit (BS)",
+    "6B06103 Mathematical and Computer Modeling (SAM)",
+    "6B07113 Engineering Physics and Technology of New Materials (SMSGT)",
+    "6B07101 Chemical Technology of Organic Substances (SCE)",
+    "6B07202 Geology and Exploration of Mineral Resources (SG)",
+    "6B07105 Navigation (KMA)",
+    "6B07201 Petroleum Engineering (SEPI)",
+    "Catalog of elective disciplines 2026-2027, SITE"
+  ],
+  "courses": [
+    {
+      "code": "ACEN3131",
+      "title": "Industrial Networks and Fieldbuses",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN3134",
+      "title": "Internet of Things and Embedded Systems",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN3137",
+      "title": "Networks and Telecommunications (Automation control)",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN3145",
+      "title": "Industrial Robot Operations",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN3232",
+      "title": "Real Time Operating Systems",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN3248",
+      "title": "Distributed Control Systems",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN3249",
+      "title": "Digital twin design",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4133",
+      "title": "Engineer graphics on AutoCad",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4142",
+      "title": "PLC Programming 2",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4143",
+      "title": "Safety instrumented systems",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4144",
+      "title": "HMI graphics design",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4145",
+      "title": "Autonomous Mobile Robot",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4146",
+      "title": "Advanced Robotics Systems",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4147",
+      "title": "Robotics: Estimation and Learning",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4149",
+      "title": "Industrial Artificial Intelligence",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4150",
+      "title": "Smart Manufacturing",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4151",
+      "title": "Programming control strategies",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4152",
+      "title": "Basics of virtulizasion and hypervisor control",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ACEN4155",
+      "title": "Industrial HMI design",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CEEN1301",
+      "title": "Automated Control Systems Based on SIMATIC S7-1200",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CEEN1302",
+      "title": "Design of Automation Systems Based on SIMATIC S7-1500",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CEEN1303",
+      "title": "Simulation of Automated Systems Based on SIMIT",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CEEN1304",
+      "title": "SCADA solutions for industry",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CEEN1305",
+      "title": "Digital twin and manufacturing environment",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CEEN1306",
+      "title": "3D Factory simulation",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CHE1101",
+      "title": "Plant Design",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1201",
+      "title": "Inorganic Chemistry",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1202",
+      "title": "Organic Chemistry 1",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1203",
+      "title": "Organic Chemistry 2",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1204",
+      "title": "Introduction to Chemical Engineering",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1205",
+      "title": "Physical Chemistry 1",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1206",
+      "title": "Physical Chemistry 2",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1209",
+      "title": "Chemistry",
+      "schools": [
+        "SG",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "CHE1210",
+      "title": "General Chemistry",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "CHE1212",
+      "title": "Petroleum Chemistry",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "CHE1214",
+      "title": "General Chemical Technology",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1216",
+      "title": "Basic Processes & Units in Chemical Engineering 1 (Momentum & Heat Transfer)",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1217",
+      "title": "Basic Processes & Units in Chemical Engineering 2 (Mass Transfer & Its Application)",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1225",
+      "title": "Analytical chemistry",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1226",
+      "title": "Physical Chemistry",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "CHE1301",
+      "title": "Organics Chemical Engineering 1",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1302",
+      "title": "Organics Chemical Engineering 2",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1303",
+      "title": "Chemical Engineering of Organics",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1305",
+      "title": "Chemical Engineering Laboratory 1",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1307",
+      "title": "Chemical Engineering Laboratory 2",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1318",
+      "title": "Industrial Catalysis",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1324",
+      "title": "Project Design (Unisim)",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CHE1331",
+      "title": "Solid state physics and chemistry",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "CHE1351",
+      "title": "Colloid chemistry",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "CSCI1100",
+      "title": "Introduction to Programming Principles",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "CSCI1102",
+      "title": "Discrete Structures",
+      "schools": [
+        "SITE",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "CSCI1103",
+      "title": "Programming Principles 1",
+      "schools": [
+        "SITE",
+        "SAM"
+      ]
+    },
+    {
+      "code": "CSCI1204",
+      "title": "Programming Principles 2",
+      "schools": [
+        "SITE",
+        "SAM"
+      ]
+    },
+    {
+      "code": "CSCI1207",
+      "title": "Introduction to Neuroscience",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1208",
+      "title": "Business Processes in SAP ERP",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1209",
+      "title": "Operating Systems Based on Huawei openEuler",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1210",
+      "title": "Artificial Intelligence: Fundamentals and Applications (Based on Huawei AI)",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1211",
+      "title": "Intelligent Cloud and Data Processing based on Huawei Technologies",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1301",
+      "title": "Linux for DevOps and Cloud",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1401",
+      "title": "Cloud Computing for Big Data",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1402",
+      "title": "Unity Game Engine 1",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1404",
+      "title": "Unreal Game Engine 1",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1405",
+      "title": "Unity Game Engine 2",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1406",
+      "title": "Unreal Game Engine 2",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1407",
+      "title": "Game Design 2",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI1408",
+      "title": "Product Analytics",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI2104",
+      "title": "Databases",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI2105",
+      "title": "Algorithms and Data Structures",
+      "schools": [
+        "SITE",
+        "SAM"
+      ]
+    },
+    {
+      "code": "CSCI2106",
+      "title": "Object-Oriented Programming and Design",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI2208",
+      "title": "Software Engineering",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI3115",
+      "title": "Computer Architecture",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI3233",
+      "title": "Data Mining",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI3234",
+      "title": "Machine Learning",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI3235",
+      "title": "Reinforcement Learning",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI3236",
+      "title": "Introduction to Natural Language Processing",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI3237",
+      "title": "Introduction to Machine Learning",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI3238",
+      "title": "Information Theory",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI3240",
+      "title": "Introduction to Computer Vision",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI3241",
+      "title": "Deep Learning",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI3245",
+      "title": "Cloud Application Development",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI3252",
+      "title": "Data Collection and Preparation",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI4102",
+      "title": "Research Tools and Methods",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI4235",
+      "title": "Data Storage and Analysis",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSCI4236",
+      "title": "Power BI: Business Analysis and Data Visualization",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSE1110",
+      "title": "Information and Communication Technologies",
+      "schools": [
+        "ISE",
+        "KMA"
+      ]
+    },
+    {
+      "code": "CSE1126",
+      "title": "Game Design 1",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSE1130",
+      "title": "Gamification and game studies",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSE1204",
+      "title": "Applied Cryptography",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSE1235",
+      "title": "Software Testing Foundations",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSE1259",
+      "title": "Graph Theory and Applications",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSE1270",
+      "title": "Computational Complexity",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "CSE1366",
+      "title": "ICPC olympiad programming 1",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ECO1202",
+      "title": "Business Statistics",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "ECO1206",
+      "title": "Econometrics",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "ECO1216",
+      "title": "Principles of microeconomics",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "ECO1217",
+      "title": "Principles of macroeconomics",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "EGR1205",
+      "title": "Electrical Engineering",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "EGR1210",
+      "title": "Electrical Engineering",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "EGR1317",
+      "title": "Electricity and magnetism",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FIN1201",
+      "title": "Introduction to Finance",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1202",
+      "title": "Introduction to accounting",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1203",
+      "title": "Audit",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1205",
+      "title": "Corporate Finance",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1207",
+      "title": "Financial accounting in accordance with IFRS",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1208",
+      "title": "Managerial accounting",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1218",
+      "title": "Financial accounting",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1219",
+      "title": "Information systems in accounting and finance",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1306",
+      "title": "Financial Statement Analysis",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1307",
+      "title": "Taxes and taxation",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1318",
+      "title": "Intermediate Accounting I",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1319",
+      "title": "Intermediate Accounting II",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1320",
+      "title": "IFRS Accounting",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1321",
+      "title": "Cases in Accounting",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FIN1322",
+      "title": "Advanced Managerial accounting",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "FUN1101-FUN1106",
+      "title": "Physics 1",
+      "schools": [
+        "SCE",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1201",
+      "title": "Physics 1",
+      "schools": [
+        "SEPI",
+        "KMA",
+        "SAM"
+      ]
+    },
+    {
+      "code": "FUN1202",
+      "title": "Physics 2",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "FUN1203",
+      "title": "Descriptive geometry and engineering graphics",
+      "schools": [
+        "SEPI",
+        "SG",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1214",
+      "title": "Standardization, certification and technical measurements",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1221",
+      "title": "Introduction to speciality",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1226",
+      "title": "X-ray electron microscopy",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1229",
+      "title": "The quantum physics",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1230-FUN1233",
+      "title": "Physics 2",
+      "schools": [
+        "SEPI",
+        "SG",
+        "SCE",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1234",
+      "title": "Physics of semiconductors",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1235",
+      "title": "Fundamentals of photovoltaics",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1238",
+      "title": "Condensed matter physics",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1241-FUN1244",
+      "title": "Physics 1",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "FUN1302",
+      "title": "Physics of the atomic nucleus and elementary particles",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1305",
+      "title": "Nanomaterials and methods of their production",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "FUN1306",
+      "title": "Methods for the study of nanomaterials",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "GEO1106",
+      "title": "Ecology and sustainable development",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1201",
+      "title": "Geodesy with the basics of topography",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1202",
+      "title": "Physical Geology",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "GEO1203",
+      "title": "Mineralogy with the basics of crystallography and petrography",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1204",
+      "title": "Structural geology",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1207",
+      "title": "Regional geology and mineral resources of Kazakhstan",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1208",
+      "title": "Geology of oil and gas (Petroleum Geology)",
+      "schools": [
+        "SEPI",
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1210",
+      "title": "Basics of paleontology and general stratigraphy",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1211",
+      "title": "Lithology",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1212",
+      "title": "Industrial Types of Mineral Deposits",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1213",
+      "title": "Prospecting and exploration of hydrocarbon deposits",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1215",
+      "title": "Electric prospecting",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1219",
+      "title": "Petrophysics",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1236",
+      "title": "Petroleum economic geology",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1239",
+      "title": "Hydrogeology and Foundations of Engineering Geology",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1242",
+      "title": "General geology",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1301",
+      "title": "Introduction to Geophysics",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1302",
+      "title": "Geology of mineral deposits",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1304",
+      "title": "Geological modeling based on geostatistics",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1305",
+      "title": "Fundamentals of well logging",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1306",
+      "title": "Geodynamics and geotectonics",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1307",
+      "title": "Fundamentals of computer technology for solving geological problems",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1309",
+      "title": "Seismic prospecting",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1310",
+      "title": "Integration of geophysical methods",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1312",
+      "title": "Sedimentology of sedimentary basins",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1313",
+      "title": "Methods for Calculating Oil and Gas Reserves",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1326",
+      "title": "Integration of geological and field data and the construction of oil and gas field models",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1328",
+      "title": "Mining exploration",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO1332",
+      "title": "Gravity and Magnetic prospecting",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO225",
+      "title": "Geoinformation Systems",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "GEO317",
+      "title": "Basics of subsoil use",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "HUM1101",
+      "title": "History of Kazakhstan",
+      "schools": [
+        "SEPI",
+        "SG",
+        "SITE",
+        "BS",
+        "ISE",
+        "KMA",
+        "SAM",
+        "SCE",
+        "SSS",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "HUM1102",
+      "title": "Philosophy",
+      "schools": [
+        "SEPI",
+        "SG",
+        "SITE",
+        "BS",
+        "ISE",
+        "KMA",
+        "SAM",
+        "SCE",
+        "SSS",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "HUM1137",
+      "title": "Module of socio-political knowledge (political science, sociology, cultural studies, psychology)",
+      "schools": [
+        "ISE",
+        "SSS"
+      ]
+    },
+    {
+      "code": "HUM1141",
+      "title": "Module of socio-political knowledge (political science, sociology, cultural studies, psychology)",
+      "schools": [
+        "SEPI",
+        "SG",
+        "SITE",
+        "BS",
+        "KMA",
+        "SAM",
+        "SCE",
+        "SSS",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "HUM1203",
+      "title": "Sustainable development and public safety",
+      "schools": [
+        "SEPI",
+        "SITE",
+        "BS",
+        "ISE",
+        "KMA",
+        "SAM",
+        "SCE",
+        "SSS",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "INFE2233",
+      "title": "Technological Entrepreneurship and Startups",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFG2231",
+      "title": "Polygonal 3D Modeling with Maya 1",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFG3233",
+      "title": "VFX and 3D physics",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFG4134",
+      "title": "Filmmaking and Motion Graphics",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFG4135",
+      "title": "Augmented and Virtual Reality",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS1201",
+      "title": "Introduction to Open Source",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS1202",
+      "title": "Responsible Digital Entrepreneurship",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS1203",
+      "title": "Ethical Digital Design",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS1301",
+      "title": "Software Security and Secure Development",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS1401",
+      "title": "Advanced Networking",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS1402",
+      "title": "System Administration 1",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS3233",
+      "title": "Networks and Security",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS4137",
+      "title": "Security of Operating Systems",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS4139",
+      "title": "Ethical Hacking",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS4140",
+      "title": "Introduction to Digital Forensics",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS4144",
+      "title": "DevOps 1",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS4145",
+      "title": "DevOps 2",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFS4240",
+      "title": "Cybersecurity Management: Enterprise, National, and International Levels",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1101",
+      "title": "Information and Communication Technologies",
+      "schools": [
+        "SEPI",
+        "SG",
+        "SITE",
+        "BS",
+        "SAM",
+        "SCE",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "INFT1301",
+      "title": "Introduction to Fusion 360",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1302",
+      "title": "Piping and instrumentation diagram development",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1303",
+      "title": "Polygonal 3D Modeling with Maya 2",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1306",
+      "title": "Backend Development with FastAPI",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1307",
+      "title": "Mobile Application Development with Flutter 1",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1308",
+      "title": "Mobile Application Development with Flutter 2",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1309",
+      "title": "Fundamentals of soldering, electronic device assembly, diagnostics, and repair",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1310",
+      "title": "Automation of electronic circuit design",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1311",
+      "title": "Design and Manufacturing of Printed Circuit Boards",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1401",
+      "title": "Into to graphics programming",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1402",
+      "title": "Polygonal 3D Modeling with Blender I",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1403",
+      "title": "Introduction to Innovation Ecosystem(cid:9)",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT1404",
+      "title": "Acceleration of Startups(cid:9)",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT2102",
+      "title": "IT infrastructure and Computer Networks",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT2204",
+      "title": "Introduction to Business Management",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT2205",
+      "title": "Web Development",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3105",
+      "title": "Cyber Security Fundamentals",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3106",
+      "title": "Fundamentals of Business for Information Systems",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3107",
+      "title": "Basics of Information Systems",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3108",
+      "title": "IT Project Management",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3131",
+      "title": "Backend Framework. Django",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3132",
+      "title": "Backend Framework. Spring",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3135",
+      "title": "Android Development",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3136",
+      "title": "iOS Development",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3137",
+      "title": "Android Advanced",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3138",
+      "title": "iOS Advanced",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3139",
+      "title": "JS Framework. React",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3140",
+      "title": "JS Framework. Angular",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3141",
+      "title": "JS Framework Vue",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3143",
+      "title": "Backend Framework. Laravel",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3210",
+      "title": "Field Projects for Information Systems",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3212",
+      "title": "Blockchain Technology and Applications",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT3230",
+      "title": "IT Audit",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT4139",
+      "title": "System Design",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT4148",
+      "title": "Enterprise Architecture",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT4151",
+      "title": "BioInformatics",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT4152",
+      "title": "SolidWorks",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT4242",
+      "title": "Backend for High Loaded Enviroment",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT4244",
+      "title": "UI/UX Design",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "INFT4245",
+      "title": "Go Application Development",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "ISE1201",
+      "title": "Microeconomics 1",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1202",
+      "title": "Macroeconomics 1",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1205",
+      "title": "Mathematics 1, 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1207",
+      "title": "Introduction to economics: Microeconomic Theory",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1208",
+      "title": "Introduction to economics: Macroeconomic Theory",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1209",
+      "title": "Principles of Microeconomics",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1210",
+      "title": "Principles of Macroeconomics",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1211",
+      "title": "Introductory Statistics 1",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1212",
+      "title": "Introductory Statistics 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1213",
+      "title": "Introductory Calculus 1",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1214",
+      "title": "Introductory Calculus 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1217",
+      "title": "Statistics 1",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1218",
+      "title": "Statistics 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1221",
+      "title": "Elements of Econometrics 1",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1222",
+      "title": "Elements of Econometrics 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1229",
+      "title": "Microeconomics 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1230",
+      "title": "Macroeconomics 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1237",
+      "title": "Mathematic methods 1, 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1303",
+      "title": "Principles of Corporate Finance 1",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1304",
+      "title": "Principles of Corporate Finance 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1316",
+      "title": "Quantitative Finance 1",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1317",
+      "title": "Quantitative Finance 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1318",
+      "title": "Capital Markets and Asset Pricing 1",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1319",
+      "title": "Capital Markets and Asset Pricing 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1339",
+      "title": "Industrial Economics 1",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "ISE1340",
+      "title": "Industrial Economics 2",
+      "schools": [
+        "ISE"
+      ]
+    },
+    {
+      "code": "KMA1202",
+      "title": "Ship construction - OL",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1219",
+      "title": "Cargo Handling, Stowage & Carriage 2",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1224",
+      "title": "Terrestrial Navigation 1",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1226",
+      "title": "Deck Watch Keeping & Collision Regulation",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1229",
+      "title": "Shiphandling and maneuvering 1",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1236",
+      "title": "Stability Control 1 - OL",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1240",
+      "title": "Basic Safety Training & Security Awareness",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1242",
+      "title": "Introduction to Engineering subjects",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1243",
+      "title": "Introduction to Navigation subjects",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1250",
+      "title": "Dynamic Transverse Stability and Longitudinal Stability",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1253",
+      "title": "Voyage planning & Conducting 1",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1254",
+      "title": "Cargo Handling, Stowage & Carriage 1",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1255",
+      "title": "Ecology (Meteorology & Oceanology 1)",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1256",
+      "title": "BRM & Shipping Management",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1257",
+      "title": "Maritime Law 1",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1303",
+      "title": "Medical training, designated security duties, PSCR, Adv Fire fighting, Basic Tanker",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1314",
+      "title": "Electronic navigation 1",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1316",
+      "title": "Celestial Navigation",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1320",
+      "title": "Ecology (Meteorology & Oceanology 2)",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1321",
+      "title": "Stability Control 2 - ML",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1325",
+      "title": "Cargo planning, handling and securing 4",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1331",
+      "title": "Stability & Trim, Transversal, Longitudal & Damage Stability & Docking",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1335",
+      "title": "Maritime Law 2",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1339",
+      "title": "Radar/GMDSS",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1340",
+      "title": "Cargo Handling, Stowage & Carriage 3",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1341",
+      "title": "Marine Engineering for Deck Officers",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1342",
+      "title": "Electronic navigation 2 (ECDIS)",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1343",
+      "title": "Voyage planning & Conducting 2",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1344",
+      "title": "Terrestrial Navigation 2",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "KMA1345",
+      "title": "Shiphandling and maneuvering 2",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "LAN1115-LAN1120",
+      "title": "Kazakh (Russian) language (A0-C2)",
+      "schools": [
+        "SEPI",
+        "SG",
+        "SITE",
+        "BS",
+        "ISE",
+        "KMA",
+        "SAM",
+        "SCE",
+        "SSS",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "LAN1194-LAN1199",
+      "title": "Foreign language (English level A0-C1)",
+      "schools": [
+        "SEPI",
+        "SG",
+        "SITE",
+        "BS",
+        "ISE",
+        "KMA",
+        "SAM",
+        "SCE",
+        "SSS",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "MAT1103",
+      "title": "Mathematics 1",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "MAT1203",
+      "title": "Differential equations. Matlab",
+      "schools": [
+        "SEPI",
+        "SCE"
+      ]
+    },
+    {
+      "code": "MAT1204",
+      "title": "Classically Boundary Problems and Numerical Methods. Matlab",
+      "schools": [
+        "SAM",
+        "SCE"
+      ]
+    },
+    {
+      "code": "MAT1205",
+      "title": "Linear Algebra and Analytical Geometry",
+      "schools": [
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "MAT1208",
+      "title": "Equations of mathematical physics",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1211",
+      "title": "Probability theory and mathematical statistics",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1213",
+      "title": "Calculus 3",
+      "schools": [
+        "SAM",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "MAT1214",
+      "title": "Algebra",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1215",
+      "title": "Discrete mathematics and mathematical logic",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1216",
+      "title": "Theoretical Mechanics",
+      "schools": [
+        "SAM",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "MAT1219",
+      "title": "Mathematics 2",
+      "schools": [
+        "KMA"
+      ]
+    },
+    {
+      "code": "MAT1223",
+      "title": "Ordinary differential equations",
+      "schools": [
+        "SAM",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "MAT1227",
+      "title": "Mathematical modeling of chemical processes",
+      "schools": [
+        "SCE"
+      ]
+    },
+    {
+      "code": "MAT1238",
+      "title": "Linear algebra and analytic geometry",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1240",
+      "title": "Linear algebra",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1241",
+      "title": "Coding theory",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1245",
+      "title": "Calculus 1",
+      "schools": [
+        "SITE",
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1246",
+      "title": "Calculus 2",
+      "schools": [
+        "SITE",
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1247",
+      "title": "Calculus 1",
+      "schools": [
+        "SEPI",
+        "SG",
+        "BS",
+        "SCE",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "MAT1248",
+      "title": "Calculus 2",
+      "schools": [
+        "SEPI",
+        "SG",
+        "BS",
+        "SCE",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "MAT1303",
+      "title": "Introduction to parallel programming",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1304",
+      "title": "Fundamentals of Mathematical and Computer Modeling of Natural Physical Processes",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1307",
+      "title": "Optimization and Control",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1318",
+      "title": "Numerical methods for MCM",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1319",
+      "title": "Programming on Python",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "MAT1320",
+      "title": "Computational Fluid Dynamics",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1325",
+      "title": "Programming on Python 2",
+      "schools": [
+        "SAM"
+      ]
+    },
+    {
+      "code": "MAT1415",
+      "title": "Numerical methods. Matlab",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "MATH1203",
+      "title": "Linear Algebra for engineers",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "MNG1201",
+      "title": "Introduction to Management",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "MNG1202",
+      "title": "Introduction to Marketing",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "MNG1203",
+      "title": "Business communications",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "MNG1204",
+      "title": "Research methods in business",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "MNG1205",
+      "title": "Business planning and consulting",
+      "schools": [
+        "BS"
+      ]
+    },
+    {
+      "code": "MNG1227",
+      "title": "Fundamentals of financial analysis",
+      "schools": [
+        "SEPI",
+        "SG"
+      ]
+    },
+    {
+      "code": "PET1201",
+      "title": "Theoretical and Applied Mechanics",
+      "schools": [
+        "SEPI",
+        "SCE"
+      ]
+    },
+    {
+      "code": "PET1202",
+      "title": "Rock and Fluid Properties",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1203",
+      "title": "Strength of materials",
+      "schools": [
+        "SEPI",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "PET1204",
+      "title": "Thermodynamics and heat engineering",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1206",
+      "title": "Introduction to petroleum engineering",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1208",
+      "title": "Drilling and Grouting Fluids",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1211",
+      "title": "Reservoir Engineering",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1212",
+      "title": "Well completion",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1214",
+      "title": "Basics of design and construction",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1217",
+      "title": "Well drilling",
+      "schools": [
+        "SG"
+      ]
+    },
+    {
+      "code": "PET1231",
+      "title": "Pipeline engineering",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1244",
+      "title": "Design of gas and oil pipelines",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1245",
+      "title": "Mechanical Design 1",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1246",
+      "title": "Drilling equipment",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1270",
+      "title": "Properties of natural gas",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1271",
+      "title": "Design and calculation of gas pipelines and underground gas storages",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1301",
+      "title": "Drilling oil and gas wells",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1302",
+      "title": "Production Technology",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1303",
+      "title": "Workover",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1306",
+      "title": "Well testing",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1307",
+      "title": "Directional and horizontal drilling",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1313",
+      "title": "Gathering and Preparation Well Production",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1315",
+      "title": "Pump and Compressor Systems",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1318",
+      "title": "Well logging",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1328",
+      "title": "Fluid Mechanics",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1332",
+      "title": "Design, repair and operation of gas and oil pipelines",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1340",
+      "title": "Well control",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1345",
+      "title": "Industrial safety",
+      "schools": [
+        "SEPI",
+        "SG"
+      ]
+    },
+    {
+      "code": "PET1346",
+      "title": "Flow assurance",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1347",
+      "title": "Mechanical Design 2",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1348",
+      "title": "Technical diagnostics and maintenance",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1349",
+      "title": "Oilfield equipment",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1351",
+      "title": "Exploitation of oil and gas fields",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1352",
+      "title": "Reservoir Simulation",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1353",
+      "title": "Reservoir modeling (geostatistics)",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1372",
+      "title": "Development and operation of gas and gas condensate fields",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PET1373",
+      "title": "Gas distribution",
+      "schools": [
+        "SEPI"
+      ]
+    },
+    {
+      "code": "PHE101",
+      "title": "Physical education",
+      "schools": [
+        "SITE",
+        "SSS"
+      ]
+    },
+    {
+      "code": "PHE102",
+      "title": "Physical education",
+      "schools": [
+        "SITE",
+        "SSS"
+      ]
+    },
+    {
+      "code": "PHE108",
+      "title": "Physical education",
+      "schools": [
+        "SEPI",
+        "SG",
+        "BS",
+        "ISE",
+        "KMA",
+        "SAM",
+        "SCE",
+        "SSS",
+        "SMSGT"
+      ]
+    },
+    {
+      "code": "STAT2201",
+      "title": "Statistics",
+      "schools": [
+        "SITE"
+      ]
+    },
+    {
+      "code": "STAT3131",
+      "title": "Advanced Statistics",
+      "schools": [
+        "SITE"
+      ]
+    }
+  ]
+}

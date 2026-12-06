@@ -19,7 +19,7 @@ class ProfessorAdmin(admin.ModelAdmin):
 
 @admin.register(Course)
 class CourseAdmin(admin.ModelAdmin):
-    list_display = ["code", "title"]
+    list_display = ["code", "title", "schools"]
     search_fields = ["code", "title"]
 
 

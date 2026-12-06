@@ -48,7 +48,13 @@ export default function ProfessorPage() {
         {savedMessage ? (
           <p className="success">{savedMessage}</p>
         ) : user ? (
-          <ReviewForm professorId={id} semesters={semesters} onSaved={handleSaved} />
+          <ReviewForm
+            professorId={id}
+            school={professor.faculty}
+            schoolName={professor.faculty_name}
+            semesters={semesters}
+            onSaved={handleSaved}
+          />
         ) : (
           <p className="notice">
             <Link to="/login">Log in</Link> with your KBTU email to rate this professor.

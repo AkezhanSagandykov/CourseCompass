@@ -74,7 +74,7 @@ class CourseListSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = Course
-        fields = ["id", "code", "title", "average_rating", "review_count"]
+        fields = ["id", "code", "title", "schools", "average_rating", "review_count"]
 
     def get_average_rating(self, obj):
         return rounded(getattr(obj, "average_rating", None))
@@ -87,8 +87,15 @@ class CourseDetailSerializer(CourseListSerializer):
     criteria_averages = serializers.SerializerMethodField()
     professors = serializers.SerializerMethodField()
 
+    school_names = serializers.SerializerMethodField()
+
     class Meta(CourseListSerializer.Meta):
-        fields = CourseListSerializer.Meta.fields + ["rating_distribution", "criteria_averages", "professors"]
+        fields = CourseListSerializer.Meta.fields + [
+            "school_names", "rating_distribution", "criteria_averages", "professors",
+        ]
+
+    def get_school_names(self, obj):
+        return [school_name(code) for code in obj.schools]
 
     def get_rating_distribution(self, obj):
         return rating_distribution(obj.reviews)

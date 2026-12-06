@@ -28,7 +28,7 @@ python manage.py runserver
 - API: http://127.0.0.1:8000/api/
 - Admin (moderate reviews and reports, link professors to their accounts): http://127.0.0.1:8000/admin/
 - Tests: `python manage.py test`
-- Load the data: `python manage.py seed_demo` — 11 KBTU schools and 205 teachers from [kbtu.edu.kz/ru/shkoly](https://kbtu.edu.kz/ru/shkoly), 11 courses and demo accounts while `DEBUG=True` (it prints the logins; on the public site they are never created). It creates no reviews: ratings of real teachers must come from real students. It also removes the fictional professors and sample reviews of earlier versions. Safe to run again.
+- Load the data: `python manage.py seed_demo` — 11 KBTU schools and 205 teachers from [kbtu.edu.kz/ru/shkoly](https://kbtu.edu.kz/ru/shkoly), 360 courses from the KBTU curricula 2025–2026 and the SITE elective catalog 2026–2027 (`backend/reviews/data/kbtu_courses.json`, each with the schools that study it) and demo accounts while `DEBUG=True` (it prints the logins; on the public site they are never created). It creates no reviews: ratings of real teachers must come from real students. It also removes the fictional professors, sample reviews and made-up courses of earlier versions (a made-up course that already has reviews is kept and reported). Safe to run again.
 
 No Postgres installed? `docker compose up -d` in the project root starts one with the settings from `.env.example`.
 
@@ -50,7 +50,7 @@ Free hosting on Render (site) and Neon (PostgreSQL): see [DEPLOY.md](DEPLOY.md).
 | Priority | Feature | Where |
 |---|---|---|
 | Must | Sign-up and login only with `@kbtu.kz`, verification link | Sign up / Log in pages |
-| Must | Search professors (name, school) and courses (code, title) | Search page, *Professors* / *Courses* tabs |
+| Must | Search professors (name, school) and courses (code, title, school) | Search page, *Professors* / *Courses* tabs |
 | Must | Professor and course pages: overall score, 1–5 distribution, average of each criterion, reviews | `/professors/<id>`, `/courses/<id>` |
 | Must | Rating form: overall + clarity, workload, difficulty, grading fairness, usefulness (1–5) | Professor page |
 | Must | Anonymous comment up to 500 characters | Professor page |
@@ -76,8 +76,8 @@ Free hosting on Render (site) and Neon (PostgreSQL): see [DEPLOY.md](DEPLOY.md).
 | GET | `/api/professors/faculties/` | anyone | Schools for the filter: `[{"code": "SITE", "name": "School of Information Technology and Engineering"}, …]` |
 | GET | `/api/professors/<id>/` | anyone | One professor: `rating_distribution`, `criteria_averages` |
 | GET | `/api/professors/<id>/reviews/?semester=&ordering=` | anyone | Approved reviews, 20 per page; `ordering` = `helpful` (default) or `newest` |
-| GET | `/api/courses/?search=&semester=&ordering=` | anyone | All courses with average rating (one list, no pages); `ordering` = `code` (default), `rating` or `reviews` |
-| GET | `/api/courses/<id>/` | anyone | One course: `rating_distribution`, `criteria_averages`, `professors` rated for it |
+| GET | `/api/courses/?search=&school=&semester=&ordering=` | anyone | All courses with average rating (one list, no pages); `school` = school code (`SITE`, `BS`, …); `ordering` = `code` (default), `rating` or `reviews` |
+| GET | `/api/courses/<id>/` | anyone | One course: `school_names`, `rating_distribution`, `criteria_averages`, `professors` rated for it |
 | GET | `/api/courses/<id>/reviews/?semester=&ordering=` | anyone | Approved reviews of the course, each with its professor |
 | GET | `/api/semesters/` | anyone | Semesters a review can name, newest first (`"Fall 2026"`, …, four years back) |
 | GET | `/api/site-info/` | anyone | Moderation rules: `reviews_require_approval`, `reports_to_hide` |
@@ -88,7 +88,7 @@ Free hosting on Render (site) and Neon (PostgreSQL): see [DEPLOY.md](DEPLOY.md).
 
 **Moderation.** By default every review waits for a moderator: `/admin/` → Reviews, filter *Pending*, select, run *Approve selected reviews* (or *Reject*). With `REVIEWS_REQUIRE_APPROVAL=False` reviews are published at once, except comments with banned words (filter *Caught by the word filter*). Reports go to `/admin/` → Reports: *Keep the reviews* or *Remove the reported reviews*. After `REVIEW_REPORTS_TO_HIDE` (3) open reports a review is hidden until a moderator decides. To let a professor reply, open them in `/admin/` → Professors and choose their KBTU account in *Account* — only after checking who they are.
 
-**Response fields.** Professor: `id`, `full_name`, `faculty` (school code), `faculty_name`, `average_rating`, `review_count`. Course: `id`, `code`, `title`, `average_rating`, `review_count`. Review: `id`, `professor`, `course`, `semester`, `rating`, `criteria`, `comment`, `created_at`, `reply`, `helpful_count`, and for the person asking: `is_mine`, `reported_by_me`, `voted_helpful`. The author is never returned; reviews are anonymous. Averages count approved reviews only.
+**Response fields.** Professor: `id`, `full_name`, `faculty` (school code), `faculty_name`, `average_rating`, `review_count`. Course: `id`, `code`, `title`, `schools` (school codes), `average_rating`, `review_count`. Review: `id`, `professor`, `course`, `semester`, `rating`, `criteria`, `comment`, `created_at`, `reply`, `helpful_count`, and for the person asking: `is_mine`, `reported_by_me`, `voted_helpful`. The author is never returned; reviews are anonymous. Averages count approved reviews only.
 
 **Email verification in development.** `.env.example` uses Django's console email backend: the verification link is printed in the backend terminal instead of being emailed (mock verification for the demo). For real emails, set `EMAIL_BACKEND` to SMTP and fill the `EMAIL_*` values (`.env.example` has the Gmail and Brevo settings). If the mail server refuses or does not answer within `EMAIL_TIMEOUT` seconds, sign-up returns 503 and keeps no account, so the student can simply try again. An unconfirmed student can ask for a new link from the Log in and Sign up pages.
 

@@ -33,6 +33,8 @@ class Professor(models.Model):
 class Course(models.Model):
     code = models.CharField(max_length=20, unique=True)
     title = models.CharField(max_length=200)
+    # School codes ("SITE", "BS", ...) whose students take the course; filled from data/kbtu_courses.json
+    schools = models.JSONField(default=list, blank=True)
 
     class Meta:
         ordering = ["code"]

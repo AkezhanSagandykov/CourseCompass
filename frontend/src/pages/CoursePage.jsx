@@ -26,6 +26,11 @@ export default function CoursePage() {
       <header className="detail-head">
         <p className="detail-code">{course.code}</p>
         <h1>{course.title}</h1>
+        {course.school_names.length > 0 && (
+          <p className="detail-schools">
+            In the study plan of: {course.school_names.join(", ")}
+          </p>
+        )}
       </header>
 
       <RatingSummary item={course} emptyText="No approved reviews of this course yet." />

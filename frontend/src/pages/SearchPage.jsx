@@ -9,6 +9,11 @@ const MODES = {
   courses: { label: "Courses", placeholder: "Course code or title", empty: "No course with that code or title." },
 };
 
+// "SITE" or "SITE, BS"; a course that every school takes (History of Kazakhstan, English) shows "10 schools"
+function schoolCodes(codes) {
+  return codes.length > 3 ? `${codes.length} schools` : codes.join(", ");
+}
+
 export default function SearchPage() {
   // ?type=courses keeps the chosen tab when the student comes back from a course page
   const [searchParams, setSearchParams] = useSearchParams();
@@ -20,6 +25,7 @@ export default function SearchPage() {
   const semesters = useSemesters();
   const [ordering, setOrdering] = useState("name");
   const [faculties, setFaculties] = useState([]);
+  const schoolNames = Object.fromEntries(faculties.map((school) => [school.code, school.name]));
   const [items, setItems] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -43,6 +49,8 @@ export default function SearchPage() {
     if (mode === "professors") {
       params.set("page", pageNumber);
       if (faculty) params.set("faculty", faculty);
+    } else if (faculty) {
+      params.set("school", faculty);
     }
     return params;
   }
@@ -114,14 +122,12 @@ export default function SearchPage() {
       </section>
 
       <div className="toolbar">
-        {mode === "professors" && (
-          <select value={faculty} onChange={(event) => setFaculty(event.target.value)} aria-label="School">
-            <option value="">All schools</option>
-            {faculties.map((school) => (
-              <option key={school.code} value={school.code}>{school.name}</option>
-            ))}
-          </select>
-        )}
+        <select value={faculty} onChange={(event) => setFaculty(event.target.value)} aria-label="School">
+          <option value="">All schools</option>
+          {faculties.map((school) => (
+            <option key={school.code} value={school.code}>{school.name}</option>
+          ))}
+        </select>
         <select value={semester} onChange={(event) => setSemester(event.target.value)} aria-label="Semester">
           <option value="">Any semester</option>
           {semesters.map((value) => (
@@ -137,7 +143,13 @@ export default function SearchPage() {
 
       {error && <p className="error" role="alert">{error}</p>}
       {!error && !loading && items.length === 0 && (
-        <p className="notice">{semester ? `Nothing was rated for ${semester} yet.` : MODES[mode].empty}</p>
+        <p className="notice">
+          {semester
+            ? `Nothing was rated for ${semester} yet.`
+            : faculty && !query.trim()
+              ? `No ${MODES[mode].label.toLowerCase()} of ${schoolNames[faculty] || faculty} in the list yet.`
+              : MODES[mode].empty}
+        </p>
       )}
 
       <ul className={`results${loading ? " is-loading" : ""}`}>
@@ -159,6 +171,9 @@ export default function SearchPage() {
                   <span className="result-main">
                     <span className="result-code">{course.code}</span>
                     <span className="result-title">{course.title}</span>
+                    <span className="result-meta" title={course.schools.map((code) => schoolNames[code] || code).join(", ")}>
+                      {schoolCodes(course.schools)}
+                    </span>
                   </span>
                   <ScoreCell score={course.average_rating} count={course.review_count} />
                 </Link>

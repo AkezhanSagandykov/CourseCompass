@@ -8,6 +8,7 @@ from functools import lru_cache
 from pathlib import Path
 
 DATA_FILE = Path(__file__).resolve().parent / "data" / "kbtu_teaching_staff.json"
+COURSES_FILE = Path(__file__).resolve().parent / "data" / "kbtu_courses.json"
 
 
 @lru_cache(maxsize=1)
@@ -26,3 +27,10 @@ def school_name(code):
 def school_order(code):
     codes = [school["code"] for school in load_schools()]
     return codes.index(code) if code in codes else len(codes)
+
+
+@lru_cache(maxsize=1)
+def load_courses():
+    """KBTU courses from the curricula and the elective catalog: [{"code", "title", "schools"}]."""
+    with COURSES_FILE.open(encoding="utf-8") as file:
+        return json.load(file)["courses"]
