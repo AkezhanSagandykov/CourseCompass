@@ -4,7 +4,8 @@ Demo accounts (moderator@kbtu.kz, student1..5@kbtu.kz) have passwords written in
 made only with DEBUG=True. On the public site (DEBUG=False) they are never created, and any left over are
 switched off.
 
-Professors come from reviews/data/kbtu_teaching_staff.json (copied from https://kbtu.edu.kz/ru/shkoly).
+Professors come from reviews/data/kbtu_teaching_staff.json (copied from https://kbtu.edu.kz/ru/shkoly),
+courses from reviews/data/kbtu_courses.json (KBTU curricula 2025-2026 and the SITE elective catalog 2026-2027).
 The command creates no reviews: ratings of real people must come from real students.
 It also removes the fictional professors (and their sample reviews) that earlier versions created.
 Safe to run again. Run: python manage.py seed_demo
@@ -15,23 +16,13 @@ from django.core.management.base import BaseCommand
 from django.db import transaction
 
 from reviews.models import Course, Professor
-from reviews.schools import load_schools
+from reviews.schools import load_courses, load_schools
 
 User = get_user_model()
 
-COURSES = [
-    ("INFT3108", "IT Project Management"),
-    ("INFT3107", "Fundamentals of Information Systems"),
-    ("INFT4245", "Application Development in Go"),
-    ("CSCI2208", "Software Engineering"),
-    ("CSCI2105", "Data Structures and Algorithms"),
-    ("MGMT2101", "Principles of Management"),
-    ("FIN2201", "Corporate Finance"),
-    ("MKT2301", "Marketing"),
-    ("MATH1101", "Calculus I"),
-    ("MATH2201", "Linear Algebra"),
-    ("STAT2301", "Probability and Statistics"),
-]
+# Course codes that earlier versions made up; KBTU uses other codes for these subjects.
+# They are removed unless somebody already reviewed them.
+OLD_MADE_UP_COURSES = ["MGMT2101", "FIN2201", "MKT2301", "MATH1101", "MATH2201", "STAT2301"]
 
 # Earlier versions of this command made up 128 names from these lists. They are deleted on every run.
 OLD_FICTIONAL_FIRST_MALE = ["Daniyar", "Nurlan", "Yerlan", "Timur", "Arman", "Bauyrzhan", "Sanzhar", "Ruslan"]
@@ -74,8 +65,15 @@ class Command(BaseCommand):
                     professor.save(update_fields=["faculty"])
                     moved += 1
 
-        for code, title in COURSES:
-            Course.objects.get_or_create(code=code, defaults={"title": title})
+        courses_added = 0
+        for course in load_courses():
+            _, created = Course.objects.update_or_create(
+                code=course["code"], defaults={"title": course["title"], "schools": course["schools"]}
+            )
+            courses_added += created
+        made_up = Course.objects.filter(code__in=OLD_MADE_UP_COURSES)
+        kept_made_up = list(made_up.filter(reviews__isnull=False).distinct().values_list("code", flat=True))
+        made_up.exclude(code__in=kept_made_up).delete()
 
         make_demo_accounts = settings.DEBUG and not options["no_demo_accounts"]
         if make_demo_accounts:
@@ -89,8 +87,14 @@ class Command(BaseCommand):
         schools = load_schools()
         self.stdout.write(self.style.SUCCESS(
             f"Data ready: {len(schools)} schools, {Professor.objects.count()} professors "
-            f"({added} added, {moved} moved to another school), {Course.objects.count()} courses."
+            f"({added} added, {moved} moved to another school), {Course.objects.count()} courses "
+            f"({courses_added} added)."
         ))
+        if kept_made_up:
+            self.stdout.write(self.style.WARNING(
+                f"Kept old made-up courses that already have reviews: {', '.join(kept_made_up)}. "
+                "Move their reviews to the right course in the admin, then run seed_demo again."
+            ))
         if removed:
             self.stdout.write(f"Removed {removed} fictional professors from the old demo data, with their sample reviews.")
         if make_demo_accounts:

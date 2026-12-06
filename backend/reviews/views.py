@@ -113,7 +113,7 @@ class ProfessorViewSet(viewsets.ReadOnlyModelViewSet):
 
 class CourseViewSet(viewsets.ReadOnlyModelViewSet):
     """
-    GET /api/courses/?search=&semester=&ordering=code|rating|reviews — all courses (no pages: the review form needs the full list)
+    GET /api/courses/?search=&school=&semester=&ordering=code|rating|reviews — all courses (no pages: the review form needs the full list)
     GET /api/courses/<id>/ — one course: scores and the professors students rated for it
     GET /api/courses/<id>/reviews/ — approved reviews of the course, with the professor of each
     """
@@ -125,6 +125,8 @@ class CourseViewSet(viewsets.ReadOnlyModelViewSet):
         queryset = with_scores(Course.objects.all(), list_semester(self))
         if search := params.get("search", "").strip():
             queryset = queryset.filter(Q(code__icontains=search) | Q(title__icontains=search))
+        if school := params.get("school", "").strip().upper():
+            queryset = queryset.filter(schools__contains=[school])
         return queryset.order_by(COURSE_ORDERINGS.get(params.get("ordering"), COURSE_ORDERINGS["code"]))
 
     def get_serializer_class(self):

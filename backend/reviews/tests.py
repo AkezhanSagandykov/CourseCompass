@@ -11,7 +11,7 @@ from rest_framework.test import APITestCase
 from .admin import ReportAdmin, ReviewAdmin
 from .models import Course, Professor, Report, Review, ReviewReply, ReviewVote
 from .moderation import find_banned_words
-from .schools import load_schools, school_name
+from .schools import load_courses, load_schools, school_name
 from .semesters import recent_semesters, semester_sort_key
 
 User = get_user_model()
@@ -632,3 +632,79 @@ class ReactAppTests(TestCase):
 
         with self.settings(FRONTEND_DIST=Path("/nonexistent")):
             self.assertEqual(self.client.get("/professors/5").status_code, 404)
+
+
+
+class CourseDataTests(SimpleTestCase):
+    """The course list taken from the KBTU curricula must stay clean when someone edits it by hand."""
+
+    def test_codes_are_unique_and_well_formed(self):
+        import re
+
+        codes = [course["code"] for course in load_courses()]
+        self.assertGreaterEqual(len(codes), 300)
+        self.assertEqual(len(codes), len(set(codes)))
+        for code in codes:
+            self.assertRegex(code, r"^[A-Z]{2,5}\d{3,4}(-[A-Z]{2,5}\d{3,4})?$")
+            self.assertLessEqual(len(code), Course._meta.get_field("code").max_length)
+
+    def test_every_course_has_a_title_and_known_schools(self):
+        known = {school["code"] for school in load_schools()}
+        for course in load_courses():
+            self.assertTrue(course["title"].strip(), course["code"])
+            # Titles are in English; a Kazakh or Russian title, or a Cyrillic letter inside an English word, is a copy error
+            self.assertRegex(course["title"], r"^[\x20-\x7E]+$", course["code"])
+            self.assertLessEqual(len(course["title"]), Course._meta.get_field("title").max_length)
+            self.assertTrue(course["schools"], course["code"])
+            self.assertLessEqual(set(course["schools"]), known, course["code"])
+
+
+class CourseSeedTests(TestCase):
+    def seed(self):
+        call_command("seed_demo", stdout=StringIO())
+
+    def test_loads_the_catalog_with_schools(self):
+        self.seed()
+        self.assertEqual(Course.objects.count(), len(load_courses()))
+        databases = Course.objects.get(code="CSCI2104")
+        self.assertEqual((databases.title, databases.schools), ("Databases", ["SITE"]))
+        self.assertIn("SSS", Course.objects.get(code="HUM1101").schools)
+
+    def test_fixes_old_titles_and_removes_made_up_courses_without_reviews(self):
+        Course.objects.create(code="INFT3107", title="Fundamentals of Information Systems")
+        Course.objects.create(code="MKT2301", title="Marketing")
+        self.seed()
+        self.assertEqual(Course.objects.get(code="INFT3107").title, "Basics of Information Systems")
+        self.assertFalse(Course.objects.filter(code="MKT2301").exists())
+
+    def test_keeps_a_made_up_course_that_has_reviews(self):
+        course = Course.objects.create(code="FIN2201", title="Corporate Finance")
+        professor = Professor.objects.create(full_name="Test Professor", faculty="BS")
+        student = User.objects.create_user(email="seed@kbtu.kz", password="Str0ng-pass-123", is_active=True)
+        Review.objects.create(user=student, professor=professor, course=course, rating=4)
+        out = StringIO()
+        call_command("seed_demo", stdout=out)
+        self.assertTrue(Course.objects.filter(code="FIN2201").exists())
+        self.assertIn("FIN2201", out.getvalue())
+
+
+class CourseSchoolFilterTests(APITestCase):
+    def setUp(self):
+        Course.objects.create(code="CSCI2104", title="Databases", schools=["SITE"])
+        Course.objects.create(code="FIN1205", title="Corporate Finance", schools=["BS"])
+        Course.objects.create(code="HUM1101", title="History of Kazakhstan", schools=["SITE", "BS", "SSS"])
+
+    def codes(self, **params):
+        return [course["code"] for course in self.client.get("/api/courses/", params).data]
+
+    def test_filter_by_school(self):
+        self.assertEqual(self.codes(school="BS"), ["FIN1205", "HUM1101"])
+        self.assertEqual(self.codes(school="site"), ["CSCI2104", "HUM1101"])
+        self.assertEqual(self.codes(school="SL"), [])
+        self.assertEqual(len(self.codes()), 3)
+
+    def test_course_shows_its_schools(self):
+        course = self.client.get("/api/courses/", {"search": "HUM"}).data[0]
+        self.assertEqual(course["schools"], ["SITE", "BS", "SSS"])
+        detail = self.client.get(f"/api/courses/{course['id']}/").data
+        self.assertEqual(detail["school_names"][1], "Business School")
