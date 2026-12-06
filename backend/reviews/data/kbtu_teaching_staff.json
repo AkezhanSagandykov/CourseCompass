@@ -1,5 +1,5 @@
 {
-  "about": "Teaching staff of KBTU schools as published on https://kbtu.edu.kz/ru/shkoly (pages «Преподавательский состав»). Only people with a teaching title are included (professor, associate/assistant professor, senior lecturer, lecturer, tutor); managers and coordinators without one are left out. A person listed by two schools is kept in the first one, in the order the site lists the schools.",
+  "about": "Teaching staff of KBTU schools as published on https://kbtu.edu.kz/ru/shkoly (pages «Преподавательский состав»). Only people with a teaching title are included (professor, associate/assistant professor, senior lecturer, lecturer, tutor); managers and coordinators without one are left out. A person listed by two schools is kept in the first one, in the order the site lists the schools. 'name' is the English spelling from the school's English page (source_en), surname first like the Russian page; 'name_ru' is the name on the Russian page, used to rename professors loaded by earlier versions. Fixed by hand: two typos on the English pages (Iskalieva ...Zhambulovna, Kusmanova), and Mangysheva Zhanar Smagulovna, who is missing from the English page.",
   "collected_on": "2026-12-05",
   "schools": [
     {
@@ -7,13 +7,32 @@
       "name": "School of Energy and Petroleum Industry",
       "name_ru": "Школа энергетики и нефтегазовой индустрии",
       "source": "https://kbtu.edu.kz/ru/shkoly/shkola-energetiki-i-neftegazovoj-industrii/prepodavatelskij-sostav-fakulteta-energetiki-i-neftegazovoj-industrii",
+      "source_en": "https://kbtu.edu.kz/en/schools/school-of-energy-oil-and-gas-industry/faculty-and-teaching-staff-of-the-school-of-energy-and-oil-and-gas-industry",
       "professors": [
-        "Тургазинов Ильяс Казбекұлы",
-        "Джатыков Темирлан Ермекович",
-        "Исмаилов Абдулахат Абдукаримович",
-        "Тикебаев Талгат Асанбаевич",
-        "Косов Евгений Владимирович",
-        "Сарсенбекұлы Бауыржан"
+        {
+          "name": "Turgazinov Ilyas Kazbekuly",
+          "name_ru": "Тургазинов Ильяс Казбекұлы"
+        },
+        {
+          "name": "Dzhatykov Temirlan Yermekovich",
+          "name_ru": "Джатыков Темирлан Ермекович"
+        },
+        {
+          "name": "Ismailov Abdulakhat Abdukarimovich",
+          "name_ru": "Исмаилов Абдулахат Абдукаримович"
+        },
+        {
+          "name": "Tikebayev Talgat Asanbayevich",
+          "name_ru": "Тикебаев Талгат Асанбаевич"
+        },
+        {
+          "name": "Kosov Evgeniy Vladimirovich",
+          "name_ru": "Косов Евгений Владимирович"
+        },
+        {
+          "name": "Sarsenbekuly Bauyrzhan",
+          "name_ru": "Сарсенбекұлы Бауыржан"
+        }
       ]
     },
     {
@@ -21,11 +40,24 @@
       "name": "School of Geology",
       "name_ru": "Школа геологии",
       "source": "https://kbtu.edu.kz/ru/shkoly/faculty-of-geology-and-exploration/prepodavatelskij-sostav-shkoly-geologii",
+      "source_en": "https://kbtu.edu.kz/en/schools/school-of-geology/our-faculty-of-the-school-of-geology",
       "professors": [
-        "Чакликов Ахан Едигеулы",
-        "Ныгманова Асель Сакеновна",
-        "Досан Айзада Досанқызы",
-        "Ахметжанов Айтбек Жамсатович"
+        {
+          "name": "Chaklikov Akhan Yedigeuly",
+          "name_ru": "Чакликов Ахан Едигеулы"
+        },
+        {
+          "name": "Nygmanova Assel Sakenovna",
+          "name_ru": "Ныгманова Асель Сакеновна"
+        },
+        {
+          "name": "Dosan Aizada Dosankyzy",
+          "name_ru": "Досан Айзада Досанқызы"
+        },
+        {
+          "name": "Akhmetzhanov Aitbek Zhamsatovich",
+          "name_ru": "Ахметжанов Айтбек Жамсатович"
+        }
       ]
     },
     {
@@ -33,65 +65,240 @@
       "name": "School of Information Technology and Engineering",
       "name_ru": "Школа информационных технологий и инженерии",
       "source": "https://kbtu.edu.kz/ru/shkoly/shkola-informatsionnykh-tekhnologij-i-inzhenerii/prepodavatelskij-sostav-shkoly-informatsionnykh-tekhnologij",
+      "source_en": "https://kbtu.edu.kz/en/schools/school-of-information-technology-and-engineering/teaching-staff-of-the-school-of-information-technology-and-engineering",
       "professors": [
-        "Иманбаев Азамат Жанатұлы",
-        "Мухамедгали Адил",
-        "Анарбаева Салтанат Тулегеновна",
-        "Ilyas Muhammad",
-        "Khaled Shehata Baïoumy Mohamad",
-        "Muhammad Khalil Shahid",
-        "Акжалова Асель Жолдасовна",
-        "Аскар Акшабаев",
-        "Байсаков Бейсенбек Миятбекович",
-        "Елиусизов Дамир Аскарович",
-        "Мукашева Асель Коптлеувна",
-        "Самигулина Зарина Ильдусовна",
-        "Умаров Тимур Фардиович",
-        "Шамои Пакизар Сулгадиновна",
-        "Пак Александр Александрович",
-        "Sagin Jay",
-        "Bryan A. Jones",
-        "Jungvol Jo",
-        "Khawaja Shafiq Haider",
-        "Syed Imran Moazzam Shah",
-        "Самигулин Тимур Ильдусович",
-        "Смайыл Асель Маралбайкызы",
-        "Аманов Əлімжан Нұрланұлы",
-        "Диана Арман",
-        "Исмагамбетова Томирис Нурлановна",
-        "Кузбаков Ерлан Ирмагамбетович",
-        "Нурлыбаев Талгат Абдурахманович",
-        "Сухенко Анна Сергеевна",
-        "Абилдаева Тамирис Талгатовна",
-        "Алдамуратов Жомарт Утегенович",
-        "Бакиев Бахыт Кенжебаевич",
-        "Болатов Жігер Жасұланұлы",
-        "Даулетбаев Бисенбай Сагитулы",
-        "Жаксалыков Темирлан Мирамбекович",
-        "Жанабеков Жандос Омарович",
-        "Жулдузбаев Руслан Муратович",
-        "Зиро Аасо Араз",
-        "Исабек Айнур",
-        "Ізбасар Асылжан Айдарұлы",
-        "Құралбаев Айбек Талғатұлы",
-        "Муссимбаев Бобур Абдирахимович",
-        "Қастер Нұрмұқан",
-        "Садуакас Алмас Ардақұлы",
-        "Саймасаева Шолпан Мауленқызы",
-        "Салимжанов Абылай Дипломбекович",
-        "Сергеева Валерия Николаевна",
-        "Тучашвили Дмитрий Георгиевич",
-        "Сеитбеков Санжар Әбуталиұлы",
-        "Мосави Сакина",
-        "Yoldash Suhrab",
-        "Азимханов Бауыржан Ғанимұратұлы",
-        "Бекешев Даулет Динмухаметович",
-        "Бутакова Диана Александровна",
-        "Дюсенкулова Булгын Жасулановна",
-        "Мликова Кристина Александровна",
-        "Толенгутов Расул Рустемұлы",
-        "Бекен Лейла Алиханқызы",
-        "Кусманова Алима Талгатқызы"
+        {
+          "name": "Imanbayev Azamat Zhanatuly",
+          "name_ru": "Иманбаев Азамат Жанатұлы"
+        },
+        {
+          "name": "Mukhamedgali Adil",
+          "name_ru": "Мухамедгали Адил"
+        },
+        {
+          "name": "Anarbaeva Saltanat Tulegenovna",
+          "name_ru": "Анарбаева Салтанат Тулегеновна"
+        },
+        {
+          "name": "Ilyas Muhammad",
+          "name_ru": "Ilyas Muhammad"
+        },
+        {
+          "name": "Khaled Shehata Baioumy Mohamad",
+          "name_ru": "Khaled Shehata Baïoumy Mohamad"
+        },
+        {
+          "name": "Muhammad Khalil Shahid",
+          "name_ru": "Muhammad Khalil Shahid"
+        },
+        {
+          "name": "Akzhalova Assel",
+          "name_ru": "Акжалова Асель Жолдасовна"
+        },
+        {
+          "name": "Askar Akshabayev",
+          "name_ru": "Аскар Акшабаев"
+        },
+        {
+          "name": "Baisakov Beisenbek",
+          "name_ru": "Байсаков Бейсенбек Миятбекович"
+        },
+        {
+          "name": "Yelussizov Damir",
+          "name_ru": "Елиусизов Дамир Аскарович"
+        },
+        {
+          "name": "Mukasheva Assel",
+          "name_ru": "Мукашева Асель Коптлеувна"
+        },
+        {
+          "name": "Samigulina Zarina",
+          "name_ru": "Самигулина Зарина Ильдусовна"
+        },
+        {
+          "name": "Umarov Timur",
+          "name_ru": "Умаров Тимур Фардиович"
+        },
+        {
+          "name": "Shamoi Pakizar",
+          "name_ru": "Шамои Пакизар Сулгадиновна"
+        },
+        {
+          "name": "Pak Alexandr Alexandrovich",
+          "name_ru": "Пак Александр Александрович"
+        },
+        {
+          "name": "Sagin Jay",
+          "name_ru": "Sagin Jay"
+        },
+        {
+          "name": "Bryan A. Jones",
+          "name_ru": "Bryan A. Jones"
+        },
+        {
+          "name": "Jungvol Jo",
+          "name_ru": "Jungvol Jo"
+        },
+        {
+          "name": "Khawaja Shafiq Haider",
+          "name_ru": "Khawaja Shafiq Haider"
+        },
+        {
+          "name": "Syed Imran Moazzam Shah",
+          "name_ru": "Syed Imran Moazzam Shah"
+        },
+        {
+          "name": "Samigulin Timur Ildusovich",
+          "name_ru": "Самигулин Тимур Ильдусович"
+        },
+        {
+          "name": "Smaiyl Assel",
+          "name_ru": "Смайыл Асель Маралбайкызы"
+        },
+        {
+          "name": "Amanov Alimzhan Nurlanuly",
+          "name_ru": "Аманов Əлімжан Нұрланұлы"
+        },
+        {
+          "name": "Diana Arman",
+          "name_ru": "Диана Арман"
+        },
+        {
+          "name": "Ismagambetova Tomiris Nurlanovna",
+          "name_ru": "Исмагамбетова Томирис Нурлановна"
+        },
+        {
+          "name": "Kuzbakov Yerlan Irmagambetovich",
+          "name_ru": "Кузбаков Ерлан Ирмагамбетович"
+        },
+        {
+          "name": "Nurlybaev Talgat Abdurakhmanovich",
+          "name_ru": "Нурлыбаев Талгат Абдурахманович"
+        },
+        {
+          "name": "Sukhenko Anna Sergeevna",
+          "name_ru": "Сухенко Анна Сергеевна"
+        },
+        {
+          "name": "Abildayeva Tamiris",
+          "name_ru": "Абилдаева Тамирис Талгатовна"
+        },
+        {
+          "name": "Aldamuratov Zhomart",
+          "name_ru": "Алдамуратов Жомарт Утегенович"
+        },
+        {
+          "name": "Bakiyev Bakhyt Kenzhebayevich",
+          "name_ru": "Бакиев Бахыт Кенжебаевич"
+        },
+        {
+          "name": "Bolatov Zhiger Zhasulanuly",
+          "name_ru": "Болатов Жігер Жасұланұлы"
+        },
+        {
+          "name": "Dauletbayev Bisenbai Sagituly",
+          "name_ru": "Даулетбаев Бисенбай Сагитулы"
+        },
+        {
+          "name": "Zhaxalykov Temirlan",
+          "name_ru": "Жаксалыков Темирлан Мирамбекович"
+        },
+        {
+          "name": "Zhanabekov Zhandos Omarovich",
+          "name_ru": "Жанабеков Жандос Омарович"
+        },
+        {
+          "name": "Zhulduzbayev Ruslan",
+          "name_ru": "Жулдузбаев Руслан Муратович"
+        },
+        {
+          "name": "Ziro Aaso",
+          "name_ru": "Зиро Аасо Араз"
+        },
+        {
+          "name": "Issabek Ainur",
+          "name_ru": "Исабек Айнур"
+        },
+        {
+          "name": "Izbassar Assylzhan Aidaruly",
+          "name_ru": "Ізбасар Асылжан Айдарұлы"
+        },
+        {
+          "name": "Kuralbayev Aibek",
+          "name_ru": "Құралбаев Айбек Талғатұлы"
+        },
+        {
+          "name": "Mukhsimbayev Bobur",
+          "name_ru": "Муссимбаев Бобур Абдирахимович"
+        },
+        {
+          "name": "Kaster Nurmakan",
+          "name_ru": "Қастер Нұрмұқан"
+        },
+        {
+          "name": "Saduakas Almas Ardakuly",
+          "name_ru": "Садуакас Алмас Ардақұлы"
+        },
+        {
+          "name": "Saymassayeva Sholpan Maulenkyzy",
+          "name_ru": "Саймасаева Шолпан Мауленқызы"
+        },
+        {
+          "name": "Salimzhanov Abylai",
+          "name_ru": "Салимжанов Абылай Дипломбекович"
+        },
+        {
+          "name": "Sergeyeva Valeriya",
+          "name_ru": "Сергеева Валерия Николаевна"
+        },
+        {
+          "name": "Tuchashvili Dmitry Georgievich",
+          "name_ru": "Тучашвили Дмитрий Георгиевич"
+        },
+        {
+          "name": "Seitbekov Sanzhar Abutaliuly",
+          "name_ru": "Сеитбеков Санжар Әбуталиұлы"
+        },
+        {
+          "name": "Mosavi Sakina",
+          "name_ru": "Мосави Сакина"
+        },
+        {
+          "name": "Yoldash Suhrab",
+          "name_ru": "Yoldash Suhrab"
+        },
+        {
+          "name": "Azimkhanov Bauyrzhan",
+          "name_ru": "Азимханов Бауыржан Ғанимұратұлы"
+        },
+        {
+          "name": "Bekeshev Daulet Dinmukhametovich",
+          "name_ru": "Бекешев Даулет Динмухаметович"
+        },
+        {
+          "name": "Butakova Diana Alexandrovna",
+          "name_ru": "Бутакова Диана Александровна"
+        },
+        {
+          "name": "Dyussenkulova Bulgyn Zhasulanovna",
+          "name_ru": "Дюсенкулова Булгын Жасулановна"
+        },
+        {
+          "name": "Mlikova Kristina Alexandrovna",
+          "name_ru": "Мликова Кристина Александровна"
+        },
+        {
+          "name": "Tolengutov Rassul Rustemuly",
+          "name_ru": "Толенгутов Расул Рустемұлы"
+        },
+        {
+          "name": "Beken Leila",
+          "name_ru": "Бекен Лейла Алиханқызы"
+        },
+        {
+          "name": "Kusmanova Alima Talgatkyzy",
+          "name_ru": "Кусманова Алима Талгатқызы"
+        }
       ]
     },
     {
@@ -99,30 +306,100 @@
       "name": "Business School",
       "name_ru": "Бизнес-школа",
       "source": "https://kbtu.edu.kz/ru/shkoly/school-of-business/prepodavatelskij-sostav-biznes-shkoly",
+      "source_en": "https://kbtu.edu.kz/en/schools/business-school/our-team-business-school",
       "professors": [
-        "Амин Мохамед Али",
-        "Абдилдаева Баян",
-        "Абдыхалыков Каиржан",
-        "Адамбеков Нурбек",
-        "Алимбекова Гаухар",
-        "Асқар Салтанат",
-        "Ахметова Динара",
-        "Ашимов Нурлан",
-        "Байбекова Айсулу",
-        "Бүйтек Эльвира",
-        "Достиярова Алима",
-        "Жапакова Гульмария",
-        "Ибраева Эльмира",
-        "Кусаинова Асель",
-        "Мукашев Ержан",
-        "Нургазина Жанар",
-        "Тогисбаева Айнура",
-        "Омарова Назим",
-        "Пак Самал",
-        "Рахишев Эльдар",
-        "Салихова Малика",
-        "Сатыбалдина Айгуль",
-        "Хегай Виктория"
+        {
+          "name": "Amin Mohamed Ali",
+          "name_ru": "Амин Мохамед Али"
+        },
+        {
+          "name": "Abdildaeva Bayan",
+          "name_ru": "Абдилдаева Баян"
+        },
+        {
+          "name": "Abdykhalykov Kairzhan",
+          "name_ru": "Абдыхалыков Каиржан"
+        },
+        {
+          "name": "Adambekov Nurbek",
+          "name_ru": "Адамбеков Нурбек"
+        },
+        {
+          "name": "Alimbekova Gauhar",
+          "name_ru": "Алимбекова Гаухар"
+        },
+        {
+          "name": "Askar Saltanat",
+          "name_ru": "Асқар Салтанат"
+        },
+        {
+          "name": "Akhmetova Dinara",
+          "name_ru": "Ахметова Динара"
+        },
+        {
+          "name": "Ashimov Nurlan",
+          "name_ru": "Ашимов Нурлан"
+        },
+        {
+          "name": "Baibekova Aisulu",
+          "name_ru": "Байбекова Айсулу"
+        },
+        {
+          "name": "Buytek Elvira",
+          "name_ru": "Бүйтек Эльвира"
+        },
+        {
+          "name": "Dostiyarova Alima",
+          "name_ru": "Достиярова Алима"
+        },
+        {
+          "name": "Zhapakova Gulmariya",
+          "name_ru": "Жапакова Гульмария"
+        },
+        {
+          "name": "Ibraeva Elmira",
+          "name_ru": "Ибраева Эльмира"
+        },
+        {
+          "name": "Kussainova Assel",
+          "name_ru": "Кусаинова Асель"
+        },
+        {
+          "name": "Mukashev Erzhan",
+          "name_ru": "Мукашев Ержан"
+        },
+        {
+          "name": "Nurgazina Zhanar",
+          "name_ru": "Нургазина Жанар"
+        },
+        {
+          "name": "Togisbaeva Ainura",
+          "name_ru": "Тогисбаева Айнура"
+        },
+        {
+          "name": "Omarova Nazim",
+          "name_ru": "Омарова Назим"
+        },
+        {
+          "name": "Pak Samal",
+          "name_ru": "Пак Самал"
+        },
+        {
+          "name": "Rakhishev Eldar",
+          "name_ru": "Рахишев Эльдар"
+        },
+        {
+          "name": "Salikhova Malika",
+          "name_ru": "Салихова Малика"
+        },
+        {
+          "name": "Satybaldina Aigul",
+          "name_ru": "Сатыбалдина Айгуль"
+        },
+        {
+          "name": "Khegay Viktoriya",
+          "name_ru": "Хегай Виктория"
+        }
       ]
     },
     {
@@ -130,16 +407,44 @@
       "name": "International School of Economics",
       "name_ru": "Международная школа экономики",
       "source": "https://kbtu.edu.kz/ru/shkoly/mezhdunarodnaya-shkola-ekonomiki/nashi-prepodavateli-mezhdunarodnaya-shkola-ekonomiki",
+      "source_en": "https://kbtu.edu.kz/en/schools/international-school-of-economics/our-faculty-international-school-of-economics",
       "professors": [
-        "Бисембаев Алибек Сапарбекович",
-        "Харин Станислав Николаевич",
-        "Алдашев Алишер",
-        "Баткеев Биржан Бакытбекович",
-        "Дуран Русту",
-        "Наурыз Таргын Атанбекулы",
-        "Кукенов Талгат Маданятович",
-        "Лыткин Сергей Михайлович",
-        "Сарыбекова Ляззат Омаровна"
+        {
+          "name": "Bisembayev Alibek Saparbekovich",
+          "name_ru": "Бисембаев Алибек Сапарбекович"
+        },
+        {
+          "name": "Kharin Stanislav Nikolaevich",
+          "name_ru": "Харин Станислав Николаевич"
+        },
+        {
+          "name": "Aldashev Alisher",
+          "name_ru": "Алдашев Алишер"
+        },
+        {
+          "name": "Batkeyev Birzhan Bakytbekovich",
+          "name_ru": "Баткеев Биржан Бакытбекович"
+        },
+        {
+          "name": "Duran Rustu",
+          "name_ru": "Дуран Русту"
+        },
+        {
+          "name": "Nauryz Targyn Atanbekuly",
+          "name_ru": "Наурыз Таргын Атанбекулы"
+        },
+        {
+          "name": "Kukenov Talgat Madanyatovich",
+          "name_ru": "Кукенов Талгат Маданятович"
+        },
+        {
+          "name": "Lytkin Sergey Mikhailovich",
+          "name_ru": "Лыткин Сергей Михайлович"
+        },
+        {
+          "name": "Sarybekova Lyazzat Omarovna",
+          "name_ru": "Сарыбекова Ляззат Омаровна"
+        }
       ]
     },
     {
@@ -147,12 +452,28 @@
       "name": "Kazakhstan Maritime Academy",
       "name_ru": "Казахстанская морская академия",
       "source": "https://kbtu.edu.kz/ru/shkoly/kazakhstanskaya-morskaya-akademiya/prepodavatelskyi-sostav-kazakhstanskoi-morskoi-akademyy",
+      "source_en": "https://kbtu.edu.kz/en/schools/kazakhstan-maritime-academy/teaching-staff-kazakhstan-maritime-academy",
       "professors": [
-        "Бикташев Рамиль Гафурович",
-        "Николькин Николай Валерьевич",
-        "Сатпаев Галым Ратпекович",
-        "Акылова Айғаным Айбекқызы",
-        "Мусагалиев Дамир Нуртаевич"
+        {
+          "name": "Biktashev Ramil Gafurovich",
+          "name_ru": "Бикташев Рамиль Гафурович"
+        },
+        {
+          "name": "Nikolkin Nikolay Valeryevich",
+          "name_ru": "Николькин Николай Валерьевич"
+        },
+        {
+          "name": "Satpayev Galym Ratpekovich",
+          "name_ru": "Сатпаев Галым Ратпекович"
+        },
+        {
+          "name": "Akylova Aiganym Aibekkyzy",
+          "name_ru": "Акылова Айғаным Айбекқызы"
+        },
+        {
+          "name": "Musagaliyev Damir Nurtayevich",
+          "name_ru": "Мусагалиев Дамир Нуртаевич"
+        }
       ]
     },
     {
@@ -160,21 +481,64 @@
       "name": "School of Applied Mathematics",
       "name_ru": "Школа прикладной математики",
       "source": "https://kbtu.edu.kz/ru/shkoly/shkola-prikladnoj-matematiki/prepodavatelskij-sostav-shkoly-prikladnoj-matematiki",
+      "source_en": "https://kbtu.edu.kz/en/schools/school-of-applied-mathematics/teaching-staff-school-of-applied-mathematics",
       "professors": [
-        "Бадаев Серикжан Агыбаевич",
-        "Синица Артем Витальевич",
-        "Джумадильдаев Аскар Серкулович",
-        "Кулпешов Бейбут Шайыкович",
-        "Байшемиров Жарасбек Дуйсембекович",
-        "Жунусова Жанат Хафизовна",
-        "Кенжебаев Талгатбек Садуахасович",
-        "Набиев Самат Жаугаштиевич",
-        "Абылкасымова Айжан Болатовна",
-        "Кудайбергенов Аскар Канатович",
-        "Саутбекова Мерей Сеиловна",
-        "Ерен Нұрғаным Еренқызы",
-        "Сраждинова Азиза Абдулкеримовна",
-        "Жылқыбаева Назым Жақсыбайқызы"
+        {
+          "name": "Badayev Serikzhan Agybayevich",
+          "name_ru": "Бадаев Серикжан Агыбаевич"
+        },
+        {
+          "name": "Sinitsa Artem Vitalyevich",
+          "name_ru": "Синица Артем Витальевич"
+        },
+        {
+          "name": "Dzhumadildayev Askar Serkulovich",
+          "name_ru": "Джумадильдаев Аскар Серкулович"
+        },
+        {
+          "name": "Kulpeshov Beibut Shaiykovich",
+          "name_ru": "Кулпешов Бейбут Шайыкович"
+        },
+        {
+          "name": "Baishemirov Zharasbek Duisembekovich",
+          "name_ru": "Байшемиров Жарасбек Дуйсембекович"
+        },
+        {
+          "name": "Zhunussova Zhanat Khafizovna",
+          "name_ru": "Жунусова Жанат Хафизовна"
+        },
+        {
+          "name": "Kenzhebayev Talgatbek Saduakhasovich",
+          "name_ru": "Кенжебаев Талгатбек Садуахасович"
+        },
+        {
+          "name": "Nabiyev Samat Zhaugashtiyevich",
+          "name_ru": "Набиев Самат Жаугаштиевич"
+        },
+        {
+          "name": "Abylkassymova Aizhan Bolatovna",
+          "name_ru": "Абылкасымова Айжан Болатовна"
+        },
+        {
+          "name": "Kudaibergenov Askar Kanatovich",
+          "name_ru": "Кудайбергенов Аскар Канатович"
+        },
+        {
+          "name": "Sautbekova Merei Seilovna",
+          "name_ru": "Саутбекова Мерей Сеиловна"
+        },
+        {
+          "name": "Yeren Nurganym Yerenkyzy",
+          "name_ru": "Ерен Нұрғаным Еренқызы"
+        },
+        {
+          "name": "Srazhdinova Aziza Abdulkerimovna",
+          "name_ru": "Сраждинова Азиза Абдулкеримовна"
+        },
+        {
+          "name": "Zhylkybayeva Nazym Zhaksybaikyzy",
+          "name_ru": "Жылқыбаева Назым Жақсыбайқызы"
+        }
       ]
     },
     {
@@ -182,26 +546,84 @@
       "name": "School of Chemical Engineering",
       "name_ru": "Школа химической инженерии",
       "source": "https://kbtu.edu.kz/ru/shkoly/scientific-and-educational-center-of-chemical-engineering/prepodavatelskij-sostav-shkoly-khimicheskoj-inzhenerii",
+      "source_en": "https://kbtu.edu.kz/en/schools/school-of-chemical-engineering/our-team-school-of-chemical-engineering",
       "professors": [
-        "Искалиева Асылзат Жамбуловна",
-        "Бейсенов Ренат Елемесович",
-        "Зазыбин Алексей Георгиевич",
-        "Негим Аттиа Эльсайд",
-        "Кожабеков Серик Самсалыкович",
-        "Матвеева Илона Валерьевна",
-        "Иткулова Шолпан Сембаевна",
-        "Муканова Меруерт Сисенбековна",
-        "Abdul Bari Shah",
-        "Темірхан Алия",
-        "Абдрасилова Альбина Канатовна",
-        "Белянкова Елизавета Олеговна",
-        "Джумагазиев Мурат Ерланович",
-        "Аманкелді Фариза Берікқызы",
-        "Нурсапина Нүргүл Арманқызы",
-        "Ғалымжан Ақнұр Зейінқызы",
-        "Машрапова Айдана Сайранханқызы",
-        "Найзабаев Акжол Арманович",
-        "Рамазанова Ақерке Ардаққызы"
+        {
+          "name": "Iskalieva Assylzat Zhambulovna",
+          "name_ru": "Искалиева Асылзат Жамбуловна"
+        },
+        {
+          "name": "Beissenov Renat Elemesovich",
+          "name_ru": "Бейсенов Ренат Елемесович"
+        },
+        {
+          "name": "Zazybin Alexey Georgievich",
+          "name_ru": "Зазыбин Алексей Георгиевич"
+        },
+        {
+          "name": "Negim Attia Elsayed",
+          "name_ru": "Негим Аттиа Эльсайд"
+        },
+        {
+          "name": "Kozhabekov Serik Samsalykovich",
+          "name_ru": "Кожабеков Серик Самсалыкович"
+        },
+        {
+          "name": "Matveyeva Ilona Valerievna",
+          "name_ru": "Матвеева Илона Валерьевна"
+        },
+        {
+          "name": "Itkulova Sholpan Sembaevna",
+          "name_ru": "Иткулова Шолпан Сембаевна"
+        },
+        {
+          "name": "Mukanova Meruert Sisenbekovna",
+          "name_ru": "Муканова Меруерт Сисенбековна"
+        },
+        {
+          "name": "Abdul Bari Shah",
+          "name_ru": "Abdul Bari Shah"
+        },
+        {
+          "name": "Temirkhan Aliya",
+          "name_ru": "Темірхан Алия"
+        },
+        {
+          "name": "Abdrassilova Albina Kanatovna",
+          "name_ru": "Абдрасилова Альбина Канатовна"
+        },
+        {
+          "name": "Belyankova Elizaveta Olegovna",
+          "name_ru": "Белянкова Елизавета Олеговна"
+        },
+        {
+          "name": "Dzhumagaziev Murat Yerlanovich",
+          "name_ru": "Джумагазиев Мурат Ерланович"
+        },
+        {
+          "name": "Amangeldi Fariza Berikkyzy",
+          "name_ru": "Аманкелді Фариза Берікқызы"
+        },
+        {
+          "name": "Nursapina Nurgul Armankyzy",
+          "name_ru": "Нурсапина Нүргүл Арманқызы"
+        },
+        {
+          "name": "Galymzhan Aknur Zeinkyzy",
+          "name_ru": "Ғалымжан Ақнұр Зейінқызы"
+        },
+        {
+          "name": "Mashrapova Aidana Sayrankhankyzy",
+          "name_ru": "Машрапова Айдана Сайранханқызы"
+        },
+        {
+          "name": "Nayzabayev Akzhol Armanovich",
+          "name_ru": "Найзабаев Акжол Арманович"
+        },
+        {
+          "name": "Ramazanova Akerke Ardakkyzy",
+          "name_ru": "Рамазанова Ақерке Ардаққызы"
+        }
       ]
     },
     {
@@ -209,62 +631,228 @@
       "name": "School of Social Sciences",
       "name_ru": "Школа социальных наук",
       "source": "https://kbtu.edu.kz/ru/shkoly/shkola-sotsialnykh-nauk/prepodavatelskij-sostav-shkoly-estestvennykh-i-sotsialnykh-nauk",
+      "source_en": "https://kbtu.edu.kz/en/schools/school-of-social-sciences/teaching-staff-the-school-of-social-sciences",
       "professors": [
-        "Даулетбекова Жанат Турарбековна",
-        "Умирзакова Зауре Асетовна",
-        "Бекенова Райхан Булатовна",
-        "Утебаева Гульжан Кушеновна",
-        "Акбаева Анар Мейрхановна",
-        "Рахимжанов Нуржан Нурланович",
-        "Елшібай Әлия Қамытбекқызы",
-        "Аманов Амиркул Шаукатұлы",
-        "Мангышева Жанар Смагуловна",
-        "Кенбаева Акмарал Султановна",
-        "Калыгулова Асель Советбековна",
-        "Саткенова Шынар Багашаровна",
-        "Онласын Умит Куанышбековна",
-        "Нүсіп Гүлжан Сәкенқызы",
-        "Арғынбек Құнанбайұлы",
-        "Клименко Иван Сергеевич",
-        "Шершнева Татьяна Юрьевна",
-        "Темирханова Сауле Умирбаевна",
-        "Жубанова Шолпан Алдабергеновна",
-        "Полозова Виктория Александровна",
-        "Аширимбетов Нурсултан Айдарханович",
-        "Тасыбаев Даниэл Раджевич",
-        "Жунусова Умит Каимбековна",
-        "Амзеев Алмаз Курбанович",
-        "Кадырбекова Айман Танышбековна",
-        "Коянтаева Макбал Ыхыласовна",
-        "Жаникеева Динара Ергайыповна",
-        "Ли Лариса Борисовна",
-        "Кобжанова Айнура Ерболкызы",
-        "Жунисова Меруерт Жаппаровна",
-        "Домаев Әділ Мұхамедханұлы",
-        "Сейтжанов Елдос Жамбұлұлы",
-        "Велямова Саида Артуровна",
-        "Жылысбаева Жанеркем Юсупханқызы",
-        "Тулешова Карлыгаш Тагаевна",
-        "Канатханова Анара Айбековна",
-        "Изгенова Алмагуль Муратовна",
-        "Каипов Арман Маратұлы",
-        "Кәрімова Нұрзат Маратбекқызы",
-        "Абылхожин Жулдузбек Бекмухамедович",
-        "Мендикулова Гульнара Малбагаровна",
-        "Лаумулин Чокан Турарович",
-        "Камалиденова Асия Закашевна",
-        "Жұмаділ Арман Қабдешұлы",
-        "Sheraz Muhammad",
-        "Кабдолланова Айгерим Аскаркызы",
-        "Одинцов Анатолий Владимирович",
-        "Суйеншбеков Ескали Жаркынбекович",
-        "Крутин Юрий Витальевич",
-        "Вакульчук Сергей Анатольевич",
-        "Палагутин Семен Александрович",
-        "Дәулет Альбина Дәулетқызы",
-        "Оразғалиева Таңшолпан Темірбекқызы",
-        "Сиривля Олеся Николаевна",
-        "Шәдібеков Тастемір Тұрмағамбетұлы"
+        {
+          "name": "Dauletbekova Zhanat Turarbekovna",
+          "name_ru": "Даулетбекова Жанат Турарбековна"
+        },
+        {
+          "name": "Umirzakova Zaure Asetovna",
+          "name_ru": "Умирзакова Зауре Асетовна"
+        },
+        {
+          "name": "Bekenova Raikhan Bulatovna",
+          "name_ru": "Бекенова Райхан Булатовна"
+        },
+        {
+          "name": "Utebaeva Gulzhan Kushenovna",
+          "name_ru": "Утебаева Гульжан Кушеновна"
+        },
+        {
+          "name": "Akbaeva Anar Meirkhanovna",
+          "name_ru": "Акбаева Анар Мейрхановна"
+        },
+        {
+          "name": "Rakhimzhanov Nurzhan Nurlanovich",
+          "name_ru": "Рахимжанов Нуржан Нурланович"
+        },
+        {
+          "name": "Yelshibay Aliya Kamytbekkyzy",
+          "name_ru": "Елшібай Әлия Қамытбекқызы"
+        },
+        {
+          "name": "Amanov Amirkul",
+          "name_ru": "Аманов Амиркул Шаукатұлы"
+        },
+        {
+          "name": "Mangysheva Zhanar Smagulovna",
+          "name_ru": "Мангышева Жанар Смагуловна"
+        },
+        {
+          "name": "Kenbaeva Akmaral Sultanovna",
+          "name_ru": "Кенбаева Акмарал Султановна"
+        },
+        {
+          "name": "Kalygulova Asel Sovetbekovna",
+          "name_ru": "Калыгулова Асель Советбековна"
+        },
+        {
+          "name": "Satkenova Shynar Bagasharovna",
+          "name_ru": "Саткенова Шынар Багашаровна"
+        },
+        {
+          "name": "Onlasyn Umit Kuanyshbekovna",
+          "name_ru": "Онласын Умит Куанышбековна"
+        },
+        {
+          "name": "Nusip Gulzhan Sakenkyzy",
+          "name_ru": "Нүсіп Гүлжан Сәкенқызы"
+        },
+        {
+          "name": "Argynbek Kunanbaiuly",
+          "name_ru": "Арғынбек Құнанбайұлы"
+        },
+        {
+          "name": "Klimenko Ivan Sergeyevich",
+          "name_ru": "Клименко Иван Сергеевич"
+        },
+        {
+          "name": "Shershneva Tatyana Yurievna",
+          "name_ru": "Шершнева Татьяна Юрьевна"
+        },
+        {
+          "name": "Temirkhanova Saule Umerbaevna",
+          "name_ru": "Темирханова Сауле Умирбаевна"
+        },
+        {
+          "name": "Zhubanova Sholpan Aldabergenovna",
+          "name_ru": "Жубанова Шолпан Алдабергеновна"
+        },
+        {
+          "name": "Polozova Victoria Alexandrovna",
+          "name_ru": "Полозова Виктория Александровна"
+        },
+        {
+          "name": "Ashirimbetov Nursultan Aidarkhanovich",
+          "name_ru": "Аширимбетов Нурсултан Айдарханович"
+        },
+        {
+          "name": "Tasybaev Daniel Radzhevich",
+          "name_ru": "Тасыбаев Даниэл Раджевич"
+        },
+        {
+          "name": "Zhunusova Umit Kaimbekovna",
+          "name_ru": "Жунусова Умит Каимбековна"
+        },
+        {
+          "name": "Amzeev Almaz Kurbanovich",
+          "name_ru": "Амзеев Алмаз Курбанович"
+        },
+        {
+          "name": "Kadyrbekova Aiman Tanyshbekovna",
+          "name_ru": "Кадырбекова Айман Танышбековна"
+        },
+        {
+          "name": "Koyantaeva Makbal Yhylasovna",
+          "name_ru": "Коянтаева Макбал Ыхыласовна"
+        },
+        {
+          "name": "Zhanikeeva Dinara Ergaiypovna",
+          "name_ru": "Жаникеева Динара Ергайыповна"
+        },
+        {
+          "name": "Larissa Lee",
+          "name_ru": "Ли Лариса Борисовна"
+        },
+        {
+          "name": "Kobzhanova Ainura Erbolkyzy",
+          "name_ru": "Кобжанова Айнура Ерболкызы"
+        },
+        {
+          "name": "Zhunissova Meruyert Zhapparovna",
+          "name_ru": "Жунисова Меруерт Жаппаровна"
+        },
+        {
+          "name": "Domayev Adil Mukhamedkhanuly",
+          "name_ru": "Домаев Әділ Мұхамедханұлы"
+        },
+        {
+          "name": "Seitzhanov Eldos Zhambuly",
+          "name_ru": "Сейтжанов Елдос Жамбұлұлы"
+        },
+        {
+          "name": "Velyamova Saida Arturovna",
+          "name_ru": "Велямова Саида Артуровна"
+        },
+        {
+          "name": "Zhylysbayeva Zhanerkem Yussupkhankyzy",
+          "name_ru": "Жылысбаева Жанеркем Юсупханқызы"
+        },
+        {
+          "name": "Tuleshova Karlygash Tagaevna",
+          "name_ru": "Тулешова Карлыгаш Тагаевна"
+        },
+        {
+          "name": "Kanatkhanova Anara Aibekovna",
+          "name_ru": "Канатханова Анара Айбековна"
+        },
+        {
+          "name": "Izgenova Almagul Muratovna",
+          "name_ru": "Изгенова Алмагуль Муратовна"
+        },
+        {
+          "name": "Kaipov Arman Maratuly",
+          "name_ru": "Каипов Арман Маратұлы"
+        },
+        {
+          "name": "Karimova Nurzat Maratbekkyzy",
+          "name_ru": "Кәрімова Нұрзат Маратбекқызы"
+        },
+        {
+          "name": "Abylkhozhin Zhulduzbek Bekmukhamedovich",
+          "name_ru": "Абылхожин Жулдузбек Бекмухамедович"
+        },
+        {
+          "name": "Mendikulova Gulnara Malbagarovna",
+          "name_ru": "Мендикулова Гульнара Малбагаровна"
+        },
+        {
+          "name": "Laumulin Chokan Turarovich",
+          "name_ru": "Лаумулин Чокан Турарович"
+        },
+        {
+          "name": "Kamalidenova Asiya Zakashevna",
+          "name_ru": "Камалиденова Асия Закашевна"
+        },
+        {
+          "name": "Zhumadil Arman Kabdeshuly",
+          "name_ru": "Жұмаділ Арман Қабдешұлы"
+        },
+        {
+          "name": "Sheraz Muhammad",
+          "name_ru": "Sheraz Muhammad"
+        },
+        {
+          "name": "Kabdollanova Aigerim Askarkyzy",
+          "name_ru": "Кабдолланова Айгерим Аскаркызы"
+        },
+        {
+          "name": "Odintsov Anatoly Vladimirovich",
+          "name_ru": "Одинцов Анатолий Владимирович"
+        },
+        {
+          "name": "Suyenshbekov Eskali Zharkynbekovich",
+          "name_ru": "Суйеншбеков Ескали Жаркынбекович"
+        },
+        {
+          "name": "Krutin Yuri Vitalievich",
+          "name_ru": "Крутин Юрий Витальевич"
+        },
+        {
+          "name": "Vakulchuk Sergey Anatolyevich",
+          "name_ru": "Вакульчук Сергей Анатольевич"
+        },
+        {
+          "name": "Palagutin Semyon Aleksandrovich",
+          "name_ru": "Палагутин Семен Александрович"
+        },
+        {
+          "name": "Daulet Albina Dauletkyzy",
+          "name_ru": "Дәулет Альбина Дәулетқызы"
+        },
+        {
+          "name": "Orazgaliyeva Tansholpan Temirbekkyzy",
+          "name_ru": "Оразғалиева Таңшолпан Темірбекқызы"
+        },
+        {
+          "name": "Sirivlya Olesya Nikolaevna",
+          "name_ru": "Сиривля Олеся Николаевна"
+        },
+        {
+          "name": "Shadibekov Tastemir Turmagambetuly",
+          "name_ru": "Шәдібеков Тастемір Тұрмағамбетұлы"
+        }
       ]
     },
     {
@@ -272,18 +860,52 @@
       "name": "School of Materials Science and Green Technologies",
       "name_ru": "Школа материаловедения и зеленых технологий",
       "source": "https://kbtu.edu.kz/ru/shkoly/shkola-materialovedeniya-i-zelenykh-tekhnologij/prepodavatelskij-sostav-shkola-materialovedeniya-i-zelenykh-tekhnologij",
+      "source_en": "https://kbtu.edu.kz/en/schools/school-of-materials-science-and-green-technologies/our-faculty-school-of-materials-science-and-green-technologies",
       "professors": [
-        "Малдыбаев Галымжан Кенжекеевич",
-        "Кедрук Евгения Юрьевна",
-        "Шарипов Рустам Хасанович",
-        "Кусайнова Айжан Жамбуловна",
-        "Батрышев Дидар Галымович",
-        "Бейсенханов Нуржан Бейсенханович",
-        "Капсаламова Фарида Ришадқызы",
-        "Кошкимбаева Алимкан",
-        "Умаров Фарид Фахриевич",
-        "Воронков Владимир Васильевич",
-        "Беспалова Ирина Валерьевна"
+        {
+          "name": "Maldybayev Galymzhan Kenzhekeyevich",
+          "name_ru": "Малдыбаев Галымжан Кенжекеевич"
+        },
+        {
+          "name": "Kedruk Yevgeniya Yuryevna",
+          "name_ru": "Кедрук Евгения Юрьевна"
+        },
+        {
+          "name": "Sharipov Rustam Khasanovich",
+          "name_ru": "Шарипов Рустам Хасанович"
+        },
+        {
+          "name": "Kusainova Aizhan Zhambylovna",
+          "name_ru": "Кусайнова Айжан Жамбуловна"
+        },
+        {
+          "name": "Batryshev Didar Galymovich",
+          "name_ru": "Батрышев Дидар Галымович"
+        },
+        {
+          "name": "Beisenkhanov Nurzhan Beisenkhanovich",
+          "name_ru": "Бейсенханов Нуржан Бейсенханович"
+        },
+        {
+          "name": "Kapsalamova Farida Rishadkyzy",
+          "name_ru": "Капсаламова Фарида Ришадқызы"
+        },
+        {
+          "name": "Koshkimbayeva Alimkan",
+          "name_ru": "Кошкимбаева Алимкан"
+        },
+        {
+          "name": "Umarov Farid Fakhrievich",
+          "name_ru": "Умаров Фарид Фахриевич"
+        },
+        {
+          "name": "Voronkov Vladimir Vasilyevich",
+          "name_ru": "Воронков Владимир Васильевич"
+        },
+        {
+          "name": "Bespalova Irina Valeryevna",
+          "name_ru": "Беспалова Ирина Валерьевна"
+        }
       ]
     },
     {
@@ -291,9 +913,14 @@
       "name": "School of Law",
       "name_ru": "Школа права",
       "source": "https://kbtu.edu.kz/ru/shkoly/shkola-prava",
+      "source_en": "https://kbtu.edu.kz/en/schools/school-of-law",
       "professors": [
-        "Дуйсенбиев Аскар"
+        {
+          "name": "Duisenbiev Askar",
+          "name_ru": "Дуйсенбиев Аскар"
+        }
       ]
     }
-  ]
+  ],
+  "english_names_collected_on": "2026-12-06"
 }

@@ -4,7 +4,8 @@ Demo accounts (moderator@kbtu.kz, student1..5@kbtu.kz) have passwords written in
 made only with DEBUG=True. On the public site (DEBUG=False) they are never created, and any left over are
 switched off.
 
-Professors come from reviews/data/kbtu_teaching_staff.json (copied from https://kbtu.edu.kz/ru/shkoly),
+Professors come from reviews/data/kbtu_teaching_staff.json (copied from https://kbtu.edu.kz/ru/shkoly, names
+in English from the English pages of the same site; professors saved under the Russian name are renamed),
 courses from reviews/data/kbtu_courses.json (KBTU curricula 2025-2026 and the SITE elective catalog 2026-2027).
 The command creates no reviews: ratings of real people must come from real students.
 It also removes the fictional professors (and their sample reviews) that earlier versions created.
@@ -52,18 +53,29 @@ class Command(BaseCommand):
         removed = fictional.count()
         fictional.delete()
 
-        added = moved = 0
+        added = moved = renamed = 0
         for school in load_schools():
-            for full_name in school["professors"]:
-                professor, created = Professor.objects.get_or_create(
-                    full_name=full_name, defaults={"faculty": school["code"]}
+            for person in school["professors"]:
+                # Earlier versions saved the Russian name; renaming keeps the reviews and the linked account
+                professor = (
+                    Professor.objects.filter(full_name=person["name"]).first()
+                    or Professor.objects.filter(full_name=person["name_ru"]).first()
                 )
-                if created:
+                if professor is None:
+                    Professor.objects.create(full_name=person["name"], faculty=school["code"])
                     added += 1
-                elif professor.faculty != school["code"]:
+                    continue
+                changed = []
+                if professor.full_name != person["name"]:
+                    professor.full_name = person["name"]
+                    changed.append("full_name")
+                    renamed += 1
+                if professor.faculty != school["code"]:
                     professor.faculty = school["code"]
-                    professor.save(update_fields=["faculty"])
+                    changed.append("faculty")
                     moved += 1
+                if changed:
+                    professor.save(update_fields=changed)
 
         courses_added = 0
         for course in load_courses():
@@ -87,7 +99,7 @@ class Command(BaseCommand):
         schools = load_schools()
         self.stdout.write(self.style.SUCCESS(
             f"Data ready: {len(schools)} schools, {Professor.objects.count()} professors "
-            f"({added} added, {moved} moved to another school), {Course.objects.count()} courses "
+            f"({added} added, {renamed} renamed to English, {moved} moved to another school), {Course.objects.count()} courses "
             f"({courses_added} added)."
         ))
         if kept_made_up:
