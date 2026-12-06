@@ -128,14 +128,22 @@ class SchoolDataTests(SimpleTestCase):
         self.assertEqual(len(set(codes)), 11)
         for school in load_schools():
             self.assertTrue(school["name"] and school["name_ru"] and school["source"].startswith("https://kbtu.edu.kz/"))
+            self.assertTrue(school["source_en"].startswith("https://kbtu.edu.kz/en/"))
             self.assertTrue(school["professors"], f"{school['code']} has no professors")
 
     def test_every_professor_is_listed_once(self):
-        names = [name for school in load_schools() for name in school["professors"]]
-        self.assertEqual(len(names), len(set(names)))
-        for name in names:
-            self.assertEqual(name, " ".join(name.split()), f"extra spaces in {name!r}")
-            self.assertLessEqual(len(name), Professor._meta.get_field("full_name").max_length)
+        people = [person for school in load_schools() for person in school["professors"]]
+        for key in ["name", "name_ru"]:
+            names = [person[key] for person in people]
+            self.assertEqual(len(names), len(set(names)), key)
+            for name in names:
+                self.assertEqual(name, " ".join(name.split()), f"extra spaces in {name!r}")
+                self.assertLessEqual(len(name), Professor._meta.get_field("full_name").max_length)
+
+    def test_names_are_in_english(self):
+        for school in load_schools():
+            for person in school["professors"]:
+                self.assertRegex(person["name"], r"^[A-Za-z][A-Za-z .'-]+$", person["name_ru"])
 
     def test_unknown_code_falls_back_to_the_code(self):
         self.assertEqual(school_name("SITE"), "School of Information Technology and Engineering")
@@ -151,7 +159,8 @@ class SeedDemoTests(TestCase):
         expected = sum(len(school["professors"]) for school in load_schools())
         self.assertEqual(Professor.objects.count(), expected)
         self.assertEqual(Professor.objects.values("faculty").distinct().count(), 11)
-        self.assertTrue(Professor.objects.filter(full_name="Шамои Пакизар Сулгадиновна", faculty="SITE").exists())
+        self.assertTrue(Professor.objects.filter(full_name="Shamoi Pakizar", faculty="SITE").exists())
+        self.assertFalse(Professor.objects.filter(full_name__regex=r"[А-Яа-яЁёӘәҒғҚқҢңӨөҰұҮүІі]").exists())
         # Ratings of real people must come from real students, so the command writes no reviews
         self.assertEqual(Review.objects.count(), 0)
 
@@ -189,6 +198,21 @@ class SeedDemoTests(TestCase):
         self.seed()
         self.assertFalse(Professor.objects.filter(pk__in=[fake.pk, fake_female.pk]).exists())
         self.assertEqual(Review.objects.count(), 0)
+
+    def test_renames_russian_names_and_keeps_reviews_and_account(self):
+        account = User.objects.create_user(email="p.shamoi@kbtu.kz", password="Str0ng-pass-123", is_active=True)
+        old = Professor.objects.create(full_name="Шамои Пакизар Сулгадиновна", faculty="SITE", account=account)
+        course = Course.objects.create(code="CSCI2104", title="Databases")
+        student = User.objects.create_user(email="student8@kbtu.kz", password="Str0ng-pass-123", is_active=True)
+        Review.objects.create(user=student, professor=old, course=course, rating=5)
+        out = StringIO()
+        call_command("seed_demo", stdout=out)
+        old.refresh_from_db()
+        self.assertEqual((old.full_name, old.account), ("Shamoi Pakizar", account))
+        self.assertEqual(old.reviews.count(), 1)
+        self.assertFalse(Professor.objects.filter(full_name="Шамои Пакизар Сулгадиновна").exists())
+        self.assertEqual(Professor.objects.filter(full_name="Shamoi Pakizar").count(), 1)
+        self.assertIn("1 renamed to English", out.getvalue())
 
     def test_keeps_professors_added_by_hand(self):
         kept = Professor.objects.create(full_name="Added In Admin", faculty="SITE")
